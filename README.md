@@ -113,7 +113,7 @@ const { data: usage } = await zapcap.getUsage("2026-12-01T00:00:00Z", "2027-01-0
 
 ## Everything else
 
-`zapcap.api` holds the generated clients for every endpoint, for example multipart uploads (`zapcap.api.videos.createUpload` / `completeUpload`) and custom fonts (`zapcap.api.fonts`). All request and response types are exported:
+`zapcap.api` holds the generated clients for every endpoint, for example multipart uploads (`zapcap.api.videos.createUpload` / `completeUpload`), your videos a page at a time (`zapcap.api.videos.listVideos(page, limit)`) and custom fonts (`zapcap.api.fonts`). All request and response types are exported:
 
 ```typescript
 import type { CreateVideoTaskRequestDto, GetVideoTaskResponseDto } from "zapcap";
@@ -141,6 +141,13 @@ Polling is fine for scripts. For production, [webhooks](https://platform.zapcap.
 
 - **AI assistants:** the hosted MCP server at `https://platform.zapcap.ai/mcp` works in Claude, ChatGPT, Cursor, VS Code and Claude Code ([guide](https://platform.zapcap.ai/docs/guides/ai-assistants/)).
 - **No code:** [n8n workflows](https://platform.zapcap.ai/docs/guides/n8n/) and the [Zapier app](https://platform.zapcap.ai/docs/guides/zapier/).
+
+## Changes in 1.2.0
+
+- Regenerated from the current API spec.
+- `zapcap.api.videos.listVideos(page?, limit?)` and `zapcap.api.fonts.listFonts(page?, limit?)` take the page and page size, and return typed pages (`data`, `page`, `limit`, `totalCount`). In 1.1.0, `listVideos` took a string body and returned `void`.
+- `zapcap.api.videos.completeUpload` returns `{ videoId }` as `CompleteVideoUploadResponseDto`.
+- New exported types: `ListVideos200Response`, `ListVideosResponseDto`, `ListFonts200Response`, `ListFontsResponseDto`, `CompleteVideoUploadResponseDto`.
 
 ## Changes in 1.1.0
 

@@ -38,6 +38,15 @@ const { data: templates } = await zapcap.getTemplates();
 check("getTemplates", Array.isArray(templates) && templates.length > 0, `${templates.length} templates`);
 const templateId = templates[0].id;
 
+const { data: videoPage } = await zapcap.api.videos.listVideos(1, 5);
+check(
+  "listVideos (page 1, limit 5)",
+  Array.isArray(videoPage.data) && videoPage.data.length <= 5 && videoPage.page === 1 && typeof videoPage.totalCount === "number",
+  `${videoPage.totalCount} videos`
+);
+const { data: fontPage } = await zapcap.api.fonts.listFonts(1, 5);
+check("listFonts (page 1, limit 5)", Array.isArray(fontPage.data) && typeof fontPage.totalCount === "number");
+
 // 1.0.x path: upload by URL, legacy createVideoTask signature, pollForRender stream.
 const { data: urlVideo } = await zapcap.uploadVideoByUrl(SMOKE_URL, "1d");
 check("uploadVideoByUrl", typeof urlVideo.id === "string");
@@ -67,6 +76,21 @@ check("editTask dryRun", !!dry.current && !("taskId" in dry && dry.taskId), Obje
 // Buffer upload, createTask with options, clip task with rendered shorts.
 const { data: fileVideo } = await zapcap.uploadVideo(readFileSync(SMOKE_FILE), "1d");
 check("uploadVideo (Buffer)", typeof fileVideo.id === "string");
+
+// Multipart upload in one part: completeUpload returns the new video's id.
+const fileBytes = readFileSync(SMOKE_FILE);
+const { data: session } = await zapcap.api.videos.createUpload(
+  { filename: "sdk-smoke.mp4", uploadParts: [{ contentLength: fileBytes.length }] },
+  "1d"
+);
+const put = await fetch(session.urls[0], { method: "PUT", body: fileBytes });
+const etag = (put.headers.get("etag") ?? "").replaceAll('"', "");
+const { data: completed } = await zapcap.api.videos.completeUpload({
+  uploadId: session.uploadId,
+  videoId: session.videoId,
+  parts: [{ etag, partNumber: 1 }],
+});
+check("createUpload + completeUpload", put.ok && completed.videoId === session.videoId, completed.videoId);
 const { data: taskB } = await zapcap.createTask(fileVideo.id, { templateId, autoApprove: true, language: "en", tag: "sdk-smoke" }, "1d");
 check("createTask (options)", typeof taskB.taskId === "string");
 const longTask = await zapcap.helpers.waitForTask(fileVideo.id, taskB.taskId, { retryFrequencyMs: 5000, timeoutMs: 900000 });

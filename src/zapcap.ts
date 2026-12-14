@@ -29,7 +29,7 @@ import {
 } from "./api";
 import { Configuration } from "./configuration";
 
-export const SDK_VERSION = "1.1.0";
+export const SDK_VERSION = "1.2.0";
 const BASE_PATH = "https://api.zapcap.ai";
 
 /** How long ZapCap keeps the files of a video or task. Without it, files are kept (and billed) for 12 months. */
