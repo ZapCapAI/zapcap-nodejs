@@ -1,6 +1,6 @@
 {
   "name": "zapcap",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Node.js client for the ZapCap API: animated captions, translations, dubbing and short clips",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

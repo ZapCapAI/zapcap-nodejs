@@ -37,7 +37,7 @@
         },
         "responses": {
           "201": {
-            "description": "Endpoint for uploading a video using a URL. You can use the generated `id` in the `POST /api/videos/{id}/task` endpoint to create a task",
+            "description": "Endpoint for uploading a video using a URL. You can use the generated `id` in the `POST /videos/{id}/task` endpoint to create a task",
             "content": {
               "application/json": {
                 "schema": {
@@ -90,7 +90,7 @@
         },
         "responses": {
           "201": {
-            "description": "Endpoint for uploading a video. You can use the generated `id` in the `POST /api/videos/{id}/task` endpoint to create a task",
+            "description": "Endpoint for uploading a video. You can use the generated `id` in the `POST /videos/{id}/task` endpoint to create a task",
             "content": {
               "application/json": {
                 "schema": {
@@ -113,21 +113,67 @@
         "tags": [
           "videos"
         ],
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "description": "List all videos",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "string"
-              }
-            }
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Page number, from 1"
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "description": "Items per page, up to 100"
           }
-        },
+        ],
         "responses": {
           "200": {
-            "description": "Endpoint for getting a list of all videos and associated task ids"
+            "description": "One page of videos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "page",
+                    "limit",
+                    "totalCount"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ListVideosResponseDto"
+                      }
+                    },
+                    "page": {
+                      "type": "integer",
+                      "example": 1
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "example": 10
+                    },
+                    "totalCount": {
+                      "type": "integer",
+                      "example": 100
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -210,7 +256,14 @@
         },
         "responses": {
           "201": {
-            "description": "Used for completing an upload session."
+            "description": "The parts were joined into one video. Use `videoId` to create tasks for it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompleteVideoUploadResponseDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -263,7 +316,7 @@
         },
         "responses": {
           "201": {
-            "description": "Create a task for a video. This task will be processed asynchronously You can use the `GET /api/videos/:videoId/task/:id` endpoint to poll for the status.\nVideo id in request parameter is from the response of `POST /api/videos`",
+            "description": "Create a task for a video. This task will be processed asynchronously You can use the `GET /videos/{videoId}/task/{id}` endpoint to poll for the status.\nVideo id in request parameter is from the response of `POST /videos` or `POST /videos/url`",
             "content": {
               "application/json": {
                 "schema": {
@@ -401,7 +454,7 @@
         },
         "responses": {
           "201": {
-            "description": "Caption one video in several languages with one request. Creates one task\nper `translateTo` language, each processed, billed and (with\n`notification`) reported by webhook exactly like a separate\n`POST /api/videos/:videoId/task` with that `translateTo`. Poll each\nreturned `taskId` with `GET /api/videos/:videoId/task/:id`.",
+            "description": "Caption one video in several languages with one request. Creates one task\nper `translateTo` language, each processed, billed and (with\n`notification`) reported by webhook exactly like a separate\n`POST /videos/{videoId}/task` with that `translateTo`. Poll each\nreturned `taskId` with `GET /videos/{videoId}/task/{id}`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -446,7 +499,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Get the status of a video task initiated by `POST /api/videos/:videoId/task`",
+            "description": "Get the status of a video task initiated by `POST /videos/{videoId}/task`",
             "content": {
               "application/json": {
                 "schema": {
@@ -637,7 +690,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Get the status of a video clip task initiated by `POST /api/videos/:videoId/clipTask`",
+            "description": "Get the status of a video clip task initiated by `POST /videos/{videoId}/clipTask`",
             "content": {
               "application/json": {
                 "schema": {
@@ -697,7 +750,7 @@
         },
         "responses": {
           "201": {
-            "description": "Create a clip task for a video. This task will be processed asynchronously You can use the `GET /api/videos/:videoId/clipTask/:id` endpoint to poll for the status.\nVideo id in request parameter is from the response of `POST /api/videos`",
+            "description": "Create a clip task for a video. This task will be processed asynchronously You can use the `GET /videos/{videoId}/clipTask/{id}` endpoint to poll for the status.\nVideo id in request parameter is from the response of `POST /videos` or `POST /videos/url`",
             "content": {
               "application/json": {
                 "schema": {
@@ -765,10 +818,67 @@
         "tags": [
           "fonts"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Page number, from 1"
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "description": "Items per page, up to 100"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "List of fonts retrieved successfully"
+            "description": "List of fonts retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "page",
+                    "limit",
+                    "totalCount"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ListFontsResponseDto"
+                      }
+                    },
+                    "page": {
+                      "type": "integer",
+                      "example": 1
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "example": 10
+                    },
+                    "totalCount": {
+                      "type": "integer",
+                      "example": 100
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -974,14 +1084,35 @@
   },
   "info": {
     "title": "ZapCap API",
-    "description": "API for generating amazing subtitles for your videos",
+    "description": "Add animated captions to videos, translate them, dub videos into other languages and cut long videos into short clips.\n\n## Authentication\nSend your API key in the `x-api-key` header. Copy it from https://platform.zapcap.ai/dashboard/api-key. API access comes with the Pro, Agency+ and Scale plans, and calls are paid from your API credit: see https://platform.zapcap.ai/docs/billing/ for prices.\n\n## Caption a video\n1. Add the video: `POST /videos/url` with a public link, `POST /videos` with the file, or `POST /videos/upload` then `POST /videos/upload/complete` for large files. Keep the video id it returns (`id`, or `videoId` from `POST /videos/upload/complete`).\n2. Pick a caption style with `GET /templates`.\n3. Start a task with `POST /videos/{videoId}/task`, giving the `templateId` and `autoApprove: true`.\n4. Poll `GET /videos/{videoId}/task/{id}` until `status` is `completed`, or pass a webhook in `notification`. `downloadUrl` then links to the captioned video for one hour; call again for a fresh link.\n\n## More\n- Translated captions in up to 20 languages at once: `POST /videos/{videoId}/tasks/translations`.\n- Short clips from a long video: `POST /videos/{videoId}/clipTask`.\n- Change a finished video in plain words or with exact settings: `POST /videos/{videoId}/tasks/{taskId}/edit`.\n- Fix the transcript before rendering: `GET /videos/{videoId}/task/{id}/transcript`, `PUT /videos/{videoId}/task/{id}/transcript`, then `POST /videos/{videoId}/task/{id}/approve-transcript`.\n- AI assistants and agents can use ZapCap through the MCP server at https://platform.zapcap.ai/mcp.",
     "version": "1.0",
-    "contact": {}
+    "contact": {
+      "name": "ZapCap",
+      "url": "https://zapcap.ai",
+      "email": "hi@zapcap.ai"
+    },
+    "termsOfService": "https://zapcap.ai/terms-of-service/"
   },
   "tags": [
     {
-      "name": "zapcap",
-      "description": ""
+      "name": "videos",
+      "description": "Add videos, then caption, translate, dub, edit or clip them with tasks."
+    },
+    {
+      "name": "templates",
+      "description": "Caption styles to pass as `templateId` when you create a task."
+    },
+    {
+      "name": "fonts",
+      "description": "Upload your own fonts and use them in caption styles."
+    },
+    {
+      "name": "billing",
+      "description": "Your remaining API credit."
+    },
+    {
+      "name": "usage",
+      "description": "What your video tasks cost, in total or split by the `tag` you set on each task."
     }
   ],
   "servers": [
@@ -1114,9 +1245,152 @@
           "storageId"
         ]
       },
+      "CompleteUploadPartDTO": {
+        "type": "object",
+        "properties": {
+          "etag": {
+            "type": "string",
+            "description": "The `ETag` response header of the PUT that uploaded this part, without the surrounding quotes.",
+            "example": "9b2cf535f27731c974343645a3985328"
+          },
+          "partNumber": {
+            "type": "number",
+            "description": "Which part this is: 1 for the first URL in `urls` from `POST /videos/upload`, 2 for the second, and so on.",
+            "minimum": 1,
+            "example": 1
+          }
+        },
+        "required": [
+          "etag",
+          "partNumber"
+        ]
+      },
       "CompleteVideoUploadRequestDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "description": "`uploadId` from the `POST /videos/upload` response.",
+            "example": "2~Hx8q0n3vYH7cJ4bPb9WbqJ1sQn8v2kTd"
+          },
+          "videoId": {
+            "type": "string",
+            "description": "`videoId` from the `POST /videos/upload` response.",
+            "format": "uuid",
+            "example": "6f2e5c1a-3b8d-4f0e-9a7c-2d1b4e8f6a90"
+          },
+          "parts": {
+            "description": "One entry per uploaded part, in part order: its number and the `ETag` its upload returned.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompleteUploadPartDTO"
+            }
+          }
+        },
+        "required": [
+          "uploadId",
+          "videoId",
+          "parts"
+        ]
+      },
+      "CompleteVideoUploadResponseDto": {
+        "type": "object",
+        "properties": {
+          "videoId": {
+            "type": "string",
+            "description": "Id of the uploaded video. Pass it to `POST /videos/{videoId}/task` (or any other video call) to process it.",
+            "format": "uuid",
+            "example": "6f2e5c1a-3b8d-4f0e-9a7c-2d1b4e8f6a90"
+          }
+        },
+        "required": [
+          "videoId"
+        ]
+      },
+      "ListVideoMetadataDtoResponse": {
+        "type": "object",
+        "properties": {
+          "duration": {
+            "type": "number",
+            "description": "Duration of video in seconds",
+            "example": 30.303
+          },
+          "height": {
+            "type": "number",
+            "description": "Height of video in pixels",
+            "example": 1920
+          },
+          "width": {
+            "type": "number",
+            "description": "Width of video in pixels",
+            "example": 1080
+          }
+        },
+        "required": [
+          "duration",
+          "height",
+          "width"
+        ]
+      },
+      "ListVideosResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id of the uploaded video",
+            "example": "54abe67d-be14-4c78-800b-01d12bcfaaa6"
+          },
+          "filename": {
+            "type": "string",
+            "description": "Name of the uploaded video",
+            "example": "test.mp4"
+          },
+          "status": {
+            "type": "string",
+            "description": "Status of the uploaded video",
+            "example": "Uploaded",
+            "enum": [
+              "todo",
+              "uploaded",
+              "inProgress",
+              "aborted"
+            ]
+          },
+          "metadata": {
+            "description": "Metadata of the uploaded video",
+            "example": "{",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ListVideoMetadataDtoResponse"
+              }
+            ]
+          },
+          "videoTasks": {
+            "description": "Created tasks for the uploaded video",
+            "example": "[",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ttl": {
+            "type": "string",
+            "description": "TTL of video before it's deleted and inaccessible",
+            "example": "1d",
+            "enum": [
+              "1d",
+              "7d",
+              "30d"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "status",
+          "metadata",
+          "videoTasks"
+        ]
       },
       "LocalisationSettingsDto": {
         "type": "object",
@@ -2856,6 +3130,44 @@
           "remainingFontLimit"
         ]
       },
+      "ListFontsResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id of the uploaded font",
+            "example": "54abe67d-be14-4c78-800b-01d12bcfaaa6"
+          },
+          "filename": {
+            "type": "string",
+            "description": "Name of the uploaded font file",
+            "example": "MyCustomFont.ttf"
+          },
+          "fontFamily": {
+            "type": "string",
+            "description": "Font family name extracted from the font",
+            "example": "Roboto"
+          },
+          "fontStyle": {
+            "type": "string",
+            "description": "Font style (weight/style combination)",
+            "example": "Regular, Bold, Italic, Bold Italic"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When the font was uploaded",
+            "example": "2024-01-15T10:30:00Z"
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "fontFamily",
+          "fontStyle",
+          "createdAt"
+        ]
+      },
       "GetFontResponseDto": {
         "type": "object",
         "properties": {
@@ -3034,5 +3346,9 @@
         ]
       }
     }
+  },
+  "externalDocs": {
+    "description": "ZapCap API docs",
+    "url": "https://platform.zapcap.ai/docs/"
   }
 }
