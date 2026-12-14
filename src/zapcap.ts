@@ -232,7 +232,11 @@ export class ZapCap {
     return await this._videos.createTranslationTasks(videoId, body, ttl);
   }
 
-  /** Change a finished task (style, position, b-roll, language, aspect ratio...) in plain words (`message`) or exact `changes`. `dryRun: true` is free. */
+  /**
+   * Change a finished task (style, position, b-roll, language, aspect ratio...) in plain words (`message`)
+   * or exact `changes`: send exactly one of the two. With `dryRun: true` nothing renders and nothing is
+   * charged; `{ dryRun: true, changes: {} }` returns the current settings.
+   */
   async editTask(
     videoId: string,
     taskId: string,

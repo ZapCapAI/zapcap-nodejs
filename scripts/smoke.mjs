@@ -29,6 +29,8 @@ const elapsed = () => `${Math.round((Date.now() - t0) / 1000)}s`;
 
 console.log(`zapcap-nodejs ${SDK_VERSION}`);
 
+try {
+
 const { data: billing } = await zapcap.getBalance();
 check("getBalance", typeof billing.balance === "string" && !Number.isNaN(parseFloat(billing.balance)));
 
@@ -59,7 +61,7 @@ check("createTranslationTasks", translations.tasks.length === 1, JSON.stringify(
 const esTask = await zapcap.helpers.waitForTask(urlVideo.id, translations.tasks[0].taskId, { retryFrequencyMs: 5000, timeoutMs: 600000 });
 check("waitForTask (es)", !!esTask.downloadUrl && esTask.tag === "sdk-smoke", `${elapsed()}`);
 
-const { data: dry } = await zapcap.editTask(urlVideo.id, taskA.taskId, { dryRun: true });
+const { data: dry } = await zapcap.editTask(urlVideo.id, taskA.taskId, { dryRun: true, changes: {} });
 check("editTask dryRun", !!dry.current && !("taskId" in dry && dry.taskId), Object.keys(dry).join(","));
 
 // Buffer upload, createTask with options, clip task with rendered shorts.
@@ -90,6 +92,12 @@ const to = new Date(Date.now() + 60_000).toISOString();
 const { data: usage } = await zapcap.getUsage(from, to, "tag");
 const row = usage.data.find((r) => r.tag === "sdk-smoke");
 check("getUsage by tag", !!row && row.taskCount >= 2, row ? `${row.taskCount} tasks, US$${row.amount}` : "no sdk-smoke row");
+
+} catch (e) {
+  // Print the API's answer, not the whole axios error.
+  console.error(`ERROR ${e.config?.method?.toUpperCase() ?? ""} ${e.config?.url ?? ""} -> ${e.response?.status ?? ""} ${JSON.stringify(e.response?.data ?? e.message)}`);
+  results.push({ name: "uncaught error", ok: false });
+}
 
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} passed in ${elapsed()}`);

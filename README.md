@@ -71,7 +71,7 @@ for (const { language, taskId } of data.tasks) {
 
 ```typescript
 // Free: read the settings the video renders with now.
-const { data: preview } = await zapcap.editTask(video.id, task.taskId, { dryRun: true });
+const { data: preview } = await zapcap.editTask(video.id, task.taskId, { dryRun: true, changes: {} });
 
 // Render a new copy from the same transcript.
 const { data: edit } = await zapcap.editTask(video.id, task.taskId, {
