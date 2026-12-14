@@ -1245,9 +1245,53 @@
           "storageId"
         ]
       },
+      "CompleteUploadPartDTO": {
+        "type": "object",
+        "properties": {
+          "etag": {
+            "type": "string",
+            "description": "The `ETag` response header of the PUT that uploaded this part, without the surrounding quotes.",
+            "example": "9b2cf535f27731c974343645a3985328"
+          },
+          "partNumber": {
+            "type": "number",
+            "description": "Which part this is: 1 for the first URL in `urls` from `POST /videos/upload`, 2 for the second, and so on.",
+            "minimum": 1,
+            "example": 1
+          }
+        },
+        "required": [
+          "etag",
+          "partNumber"
+        ]
+      },
       "CompleteVideoUploadRequestDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "description": "`uploadId` from the `POST /videos/upload` response.",
+            "example": "2~Hx8q0n3vYH7cJ4bPb9WbqJ1sQn8v2kTd"
+          },
+          "videoId": {
+            "type": "string",
+            "description": "`videoId` from the `POST /videos/upload` response.",
+            "format": "uuid",
+            "example": "6f2e5c1a-3b8d-4f0e-9a7c-2d1b4e8f6a90"
+          },
+          "parts": {
+            "description": "One entry per uploaded part, in part order: its number and the `ETag` its upload returned.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompleteUploadPartDTO"
+            }
+          }
+        },
+        "required": [
+          "uploadId",
+          "videoId",
+          "parts"
+        ]
       },
       "CompleteVideoUploadResponseDto": {
         "type": "object",

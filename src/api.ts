@@ -141,6 +141,50 @@ export interface ClipSourceRangeDto {
 /**
  * 
  * @export
+ * @interface CompleteUploadPartDTO
+ */
+export interface CompleteUploadPartDTO {
+    /**
+     * The `ETag` response header of the PUT that uploaded this part, without the surrounding quotes.
+     * @type {string}
+     * @memberof CompleteUploadPartDTO
+     */
+    'etag': string;
+    /**
+     * Which part this is: 1 for the first URL in `urls` from `POST /videos/upload`, 2 for the second, and so on.
+     * @type {number}
+     * @memberof CompleteUploadPartDTO
+     */
+    'partNumber': number;
+}
+/**
+ * 
+ * @export
+ * @interface CompleteVideoUploadRequestDto
+ */
+export interface CompleteVideoUploadRequestDto {
+    /**
+     * `uploadId` from the `POST /videos/upload` response.
+     * @type {string}
+     * @memberof CompleteVideoUploadRequestDto
+     */
+    'uploadId': string;
+    /**
+     * `videoId` from the `POST /videos/upload` response.
+     * @type {string}
+     * @memberof CompleteVideoUploadRequestDto
+     */
+    'videoId': string;
+    /**
+     * One entry per uploaded part, in part order: its number and the `ETag` its upload returned.
+     * @type {Array<CompleteUploadPartDTO>}
+     * @memberof CompleteVideoUploadRequestDto
+     */
+    'parts': Array<CompleteUploadPartDTO>;
+}
+/**
+ * 
+ * @export
  * @interface CompleteVideoUploadResponseDto
  */
 export interface CompleteVideoUploadResponseDto {
@@ -3145,13 +3189,13 @@ export const VideosApiAxiosParamCreator = function (configuration?: Configuratio
         /**
          * Complete a multipart upload session and create a video from the uploaded parts.
          * @summary Complete multipart video upload
-         * @param {object} body 
+         * @param {CompleteVideoUploadRequestDto} completeVideoUploadRequestDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        completeUpload: async (body: object, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'body' is not null or undefined
-            assertParamExists('completeUpload', 'body', body)
+        completeUpload: async (completeVideoUploadRequestDto: CompleteVideoUploadRequestDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'completeVideoUploadRequestDto' is not null or undefined
+            assertParamExists('completeUpload', 'completeVideoUploadRequestDto', completeVideoUploadRequestDto)
             const localVarPath = `/videos/upload/complete`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -3174,7 +3218,7 @@ export const VideosApiAxiosParamCreator = function (configuration?: Configuratio
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(body, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(completeVideoUploadRequestDto, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -3754,12 +3798,12 @@ export const VideosApiFp = function(configuration?: Configuration) {
         /**
          * Complete a multipart upload session and create a video from the uploaded parts.
          * @summary Complete multipart video upload
-         * @param {object} body 
+         * @param {CompleteVideoUploadRequestDto} completeVideoUploadRequestDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async completeUpload(body: object, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CompleteVideoUploadResponseDto>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.completeUpload(body, options);
+        async completeUpload(completeVideoUploadRequestDto: CompleteVideoUploadRequestDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CompleteVideoUploadResponseDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.completeUpload(completeVideoUploadRequestDto, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['VideosApi.completeUpload']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -3962,12 +4006,12 @@ export const VideosApiFactory = function (configuration?: Configuration, basePat
         /**
          * Complete a multipart upload session and create a video from the uploaded parts.
          * @summary Complete multipart video upload
-         * @param {object} body 
+         * @param {CompleteVideoUploadRequestDto} completeVideoUploadRequestDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        completeUpload(body: object, options?: any): AxiosPromise<CompleteVideoUploadResponseDto> {
-            return localVarFp.completeUpload(body, options).then((request) => request(axios, basePath));
+        completeUpload(completeVideoUploadRequestDto: CompleteVideoUploadRequestDto, options?: any): AxiosPromise<CompleteVideoUploadResponseDto> {
+            return localVarFp.completeUpload(completeVideoUploadRequestDto, options).then((request) => request(axios, basePath));
         },
         /**
          * Create a clip generation task for a video. The task runs asynchronously and can be polled via the clip task status endpoint.
@@ -4133,13 +4177,13 @@ export class VideosApi extends BaseAPI {
     /**
      * Complete a multipart upload session and create a video from the uploaded parts.
      * @summary Complete multipart video upload
-     * @param {object} body 
+     * @param {CompleteVideoUploadRequestDto} completeVideoUploadRequestDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof VideosApi
      */
-    public completeUpload(body: object, options?: RawAxiosRequestConfig) {
-        return VideosApiFp(this.configuration).completeUpload(body, options).then((request) => request(this.axios, this.basePath));
+    public completeUpload(completeVideoUploadRequestDto: CompleteVideoUploadRequestDto, options?: RawAxiosRequestConfig) {
+        return VideosApiFp(this.configuration).completeUpload(completeVideoUploadRequestDto, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

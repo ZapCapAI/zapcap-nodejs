@@ -146,8 +146,8 @@ Polling is fine for scripts. For production, [webhooks](https://platform.zapcap.
 
 - Regenerated from the current API spec.
 - `zapcap.api.videos.listVideos(page?, limit?)` and `zapcap.api.fonts.listFonts(page?, limit?)` take the page and page size, and return typed pages (`data`, `page`, `limit`, `totalCount`). In 1.1.0, `listVideos` took a string body and returned `void`.
-- `zapcap.api.videos.completeUpload` returns `{ videoId }` as `CompleteVideoUploadResponseDto`.
-- New exported types: `ListVideos200Response`, `ListVideosResponseDto`, `ListFonts200Response`, `ListFontsResponseDto`, `CompleteVideoUploadResponseDto`.
+- `zapcap.api.videos.completeUpload` takes a typed body (`CompleteVideoUploadRequestDto`: `uploadId`, `videoId`, `parts` of `{ etag, partNumber }`) and returns `{ videoId }` as `CompleteVideoUploadResponseDto`.
+- New exported types: `ListVideos200Response`, `ListVideosResponseDto`, `ListFonts200Response`, `ListFontsResponseDto`, `CompleteVideoUploadRequestDto`, `CompleteUploadPartDTO`, `CompleteVideoUploadResponseDto`.
 
 ## Changes in 1.1.0
 
