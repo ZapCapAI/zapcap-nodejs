@@ -1,154 +1,157 @@
-# 🚀 ZapCap SDK
+# ZapCap SDK for Node.js
 
-The ZapCap SDK provides a powerful interface to the ZapCap API, allowing you to effortlessly generate amazing subtitles for your videos, manage video tasks, and streamline your video processing workflow with just a few lines of code. Detailed documentation of our API can be found at our [OpenAPI Documentation](https://api.zapcap.ai/api).
-
-## 📦 Installation
+Typed Node.js client for the [ZapCap API](https://platform.zapcap.ai/docs/). It adds animated burned-in captions to a video in any ZapCap style, makes copies in other languages from one transcript, edits a finished video without transcribing it again, and finds the best short clips in a long video and renders them as captioned 9:16 shorts.
 
 ```bash
 npm install zapcap
 ```
 
-or
+Node.js 18 or later.
+
+## Setup
+
+API access comes with ZapCap's Pro, Agency+ and Scale plans. Copy your API key from [platform.zapcap.ai/dashboard/api-key](https://platform.zapcap.ai/dashboard/api-key) and keep it in an environment variable:
 
 ```bash
-yarn add zapcap
+export ZAPCAP_API_KEY=your_api_key
 ```
 
-## 🔑 Setting Up
-
-> **Note:** If you do not have a ZapCap API Key, please sign up [here](https://platform.zapcap.ai/) to get one.
-
-Before you start, make sure you have your ZapCap API Key. Configure it in your environment:
-
-```
-ZAPCAP_API_KEY=your_api_key_here
-```
-
-## 🌟 Getting Started
+Videos are charged to your API credit: a captioned video costs US$0.10 per minute at the default export settings. Prices for languages, dubbing and clips: [Billing](https://platform.zapcap.ai/docs/billing/).
 
 ```typescript
 import { ZapCap } from "zapcap";
-import fs from "fs";
 
-const zapcap = new ZapCap({
-  apiKey: process.env.ZAPCAP_API_KEY,
-});
-
-// Upload a video
-const {
-  data: { id: videoId },
-} = await zapcap.uploadVideo(fs.createReadStream("path/to/your/video.mp4"));
-
-// Create a video task with the first available template
-const { data: templates } = await zapcap.getTemplates();
-const templateId = templates[0].id;
-const {
-  data: { taskId },
-} = await zapcap.createVideoTask(videoId, templateId);
-
-console.log(`Video uploaded and task created with ID: ${taskId}`);
+const zapcap = new ZapCap({ apiKey: process.env.ZAPCAP_API_KEY! });
 ```
 
-## 🛠 Helper Functions
-
-The ZapCap SDK includes helper functions designed to simplify common tasks such as polling for transcript completion and downloading videos. These utilities enhance the SDK's ease of use, allowing for more streamlined workflows.
-
-### 🔄 Polling for Transcripts
-
-> **Note:** All endpoints that need to be polled will have a corresponding webhook integration added in the near future.
-
-After initiating a video task, you may need to poll for its completion to download the transcript. The `pollForTranscript` helper function automates this process.
-
-```typescript
-const transcript = await zapcap.helpers.pollForTranscript(videoId, taskId, {
-  retryFrequencyMs: 5000, // Poll every 5 seconds
-  timeoutMs: 60000, // Timeout after 60 seconds
-});
-```
-
-### 🔄 Polling for Render Completion
-
-> **Note:** All endpoints that need to be polled will have a corresponding webhook integration added in the near future.
-
-Similar to polling for transcripts, the `pollForRender` function can be used to wait for a video rendering task to complete, using async/await syntax for simplicity and clarity.
-
-```typescript
-const stream = await zapcap.helpers.pollForRender(videoId, taskId, {
-  retryFrequencyMs: 5000, // Poll every 5 seconds
-  timeoutMs: 120000, // Timeout after 120 seconds
-});
-```
-
-### 📥 Downloading Videos
-
-Once a video task is completed, you may download the rendered video using streams. This is particularly useful for handling large files efficiently and can be done using async/await syntax.
+## Caption a video
 
 ```typescript
 import fs from "fs";
 import { pipeline } from "stream/promises";
 
-const stream = await zapcap.helpers.pollForRender(
-  videoId,
-  taskId,
-  {
-    retryFrequency: 5000,
-    timeout: 120000,
-  },
-  true // Enable verbose logging
-);
-const outputPath = "output.mp4";
-const writeStream = fs.createWriteStream(outputPath);
-await pipeline(stream, writeStream);
-console.log(`Video has been downloaded and saved to ${outputPath}`);
+// From a public link (or zapcap.uploadVideo(fs.createReadStream("video.mp4")) for a local file).
+// "7d": ZapCap deletes the files after 7 days. Without it they are kept, and billed, for 12 months.
+const { data: video } = await zapcap.uploadVideoByUrl("https://example.com/interview.mp4", "7d");
+
+const { data: templates } = await zapcap.getTemplates();
+const { data: task } = await zapcap.createTask(video.id, {
+  templateId: templates[0].id,
+  autoApprove: true, // render as soon as the transcript is ready
+  language: "en",
+});
+
+// Wait for the render and save it.
+const stream = await zapcap.helpers.pollForRender(video.id, task.taskId, {
+  retryFrequencyMs: 5000,
+  timeoutMs: 600000,
+});
+await pipeline(stream, fs.createWriteStream("captioned.mp4"));
 ```
 
-This approach leverages the `pollForRender` helper to wait for the video rendering process to complete before initiating the download, ensuring the video is ready.
+`createTask` takes every option of [POST /videos/{videoId}/task](https://platform.zapcap.ai/docs/guides/tasks/): `translateTo`, `renderOptions` (style, position, colours), `transcribeSettings` (b-roll), `autoCutSettings` (silence removal), `exportSettings` (aspect ratio, resolution, transparent overlays), `notification` (webhooks), `dictionary` and `tag`.
 
-## 🔄 Workflow & 💳 Billing Overview
+## Several languages from one transcript
 
-The ZapCap SDK streamlines the process of enhancing your videos with automated subtitles, making it simple to integrate into your existing video processing pipeline. Here's an overview of the typical workflow and billing practices:
+```typescript
+const { data } = await zapcap.createTranslationTasks(video.id, {
+  templateId: templates[0].id,
+  transcriptTaskId: task.taskId, // reuse the transcript above instead of paying for it again
+  translateTo: ["es", "fr", "de"],
+  autoApprove: true,
+});
 
-### Workflow
+for (const { language, taskId } of data.tasks) {
+  const done = await zapcap.helpers.waitForTask(video.id, taskId);
+  console.log(language, done.downloadUrl); // presigned link, valid for one hour
+}
+```
 
-1. **Initialization**: Start by setting up your ZapCap API Key and creating an instance of the ZapCap SDK.
-2. **Video Upload**: Upload your video files to be processed.
-3. **Task Creation**: For each video, create a processing task using one of the available templates. By default, the task is created with transcript status unapproved. During the creation of the task, you can provide `autoApprove: true` in the body to make the API render the video straightaway after the transcription is generated. If `autoApprove: true` is not provided, you will have to call `zapcap.approveTranscript(videoId, taskId)` once the transcript is approved, and the video is ready to be rendered.
-4. **Status Monitoring**: Utilize helper functions to monitor the status of your tasks. _Note: Webhook integration will soon replace the need for polling, making the process even smoother._
-5. **Completion & Download**: Once processing is completed, download your video with subtitles directly or fetch the transcription.
+## Change a finished video
 
-This workflow is designed to be both flexible and straightforward, ensuring you can focus on creating great content while we handle the subtitles.
+```typescript
+// Free: read the settings the video renders with now.
+const { data: preview } = await zapcap.editTask(video.id, task.taskId, { dryRun: true, changes: {} });
 
-### Billing
+// Render a new copy from the same transcript.
+const { data: edit } = await zapcap.editTask(video.id, task.taskId, {
+  message: "Move the captions higher and make the highlight yellow",
+});
+if ("taskId" in edit) {
+  const edited = await zapcap.helpers.waitForTask(video.id, edit.taskId);
+  console.log(edited.downloadUrl);
+}
+```
 
-During our **closed alpha** phase, ZapCap is excited to offer our API services **free of charge** to select customers. This is a unique opportunity for early adopters to integrate advanced video processing capabilities into their applications at no cost.
+## Short clips from a long video
 
-**Here's how you can participate:**
+```typescript
+const { data: clipTask } = await zapcap.createClipTask(video.id, {
+  clipExtractMode: "clips_metadata",
+  maxClips: 3,
+  durationRange: "gte_30s_lt_60s",
+  transcriptTaskId: task.taskId,
+  render: { templateId: templates[0].id }, // leave out for timestamps only
+});
 
-- **Exclusive Access**: To become a part of our select group of alpha users, simply email us at [hi@zapcap.ai](mailto:hi@zapcap.ai). Please include an explanation of your use case and how you plan to use the ZapCap API. Our team is eager to learn about your projects and how we can support them.
-- **Feedback Contribution**: As an alpha user, your insights and feedback will be invaluable. You'll have the chance to shape the development of ZapCap, ensuring it meets your needs and expectations.
+const result = await zapcap.helpers.waitForClips(video.id, clipTask.taskId);
+for (const clip of result.clips ?? []) {
+  console.log(clip.viralityScore, clip.title, clip.segments[0].startSeconds, clip.render?.downloadUrl);
+}
+```
 
-**Future Billing Plans:**
+Clips are ordered best first. With `render`, each clip comes back as a 9:16 short, reframed on the speaker and captioned. Details: [Viral shorts from long-form content](https://platform.zapcap.ai/docs/guides/clipping-tasks/).
 
-As we progress beyond the alpha phase, ZapCap will transition to a **usage-based billing model**. This model is designed to be cost-effective, ensuring you only pay for the processing time you use, which includes video upload, transcription, and rendering.
+## Account
 
-For inquiries about the alpha program or future billing options, feel free to reach out at [hi@zapcap.ai](mailto:hi@zapcap.ai).
+```typescript
+const { data: billing } = await zapcap.getBalance(); // { balance: "12.34" } in US dollars, as a string
 
-## 📚 Features
+// Spend by your own tag (set `tag` when you create tasks), at most 31 days per report.
+const { data: usage } = await zapcap.getUsage("2026-12-01T00:00:00Z", "2027-01-01T00:00:00Z", "tag");
+```
 
-- 📹 <b>Video Upload:</b> Upload your videos for processing.
-- 🛠 <b>Task Management:</b> Create tasks for videos, poll their status, and fetch results.
-- 📝 <b>Transcription:</b> Approve, get, and update video transcriptions.
-- 🎨 <b>Templates:</b> Utilize templates to standardize video processing.
-- 🧾 <b>Billing Information:</b> Check your usage and remaining render duration.
+## Everything else
 
-## 📄 API Reference
+`zapcap.api` holds the generated clients for every endpoint, for example multipart uploads (`zapcap.api.videos.createUpload` / `completeUpload`) and custom fonts (`zapcap.api.fonts`). All request and response types are exported:
 
-Refer to the official [ZapCap documentation](https://platform.zapcap.ai/docs/) for a comprehensive list of endpoints and their functionalities.
+```typescript
+import type { CreateVideoTaskRequestDto, GetVideoTaskResponseDto } from "zapcap";
+```
 
-## ✉️ Support
+| Method | Endpoint |
+| --- | --- |
+| `uploadVideo(file, ttl?)` | `POST /videos` (a `Readable`, `Buffer` or `File`) |
+| `uploadVideoByUrl(url, ttl?)` | `POST /videos/url` |
+| `createTask(videoId, body, ttl?)` | `POST /videos/{videoId}/task` |
+| `createVideoTask(videoId, templateId, autoApprove?, language?)` | the same, with the 1.0 signature |
+| `createTranslationTasks(videoId, body, ttl?)` | `POST /videos/{videoId}/tasks/translations` |
+| `editTask(videoId, taskId, body, ttl?)` | `POST /videos/{videoId}/tasks/{taskId}/edit` |
+| `getVideoTask(videoId, taskId)` | `GET /videos/{videoId}/task/{taskId}` |
+| `getTranscript` / `updateTranscript` / `approveTranscript` | `/videos/{videoId}/task/{taskId}/transcript`, `/approve-transcript` |
+| `createClipTask(videoId, body, ttl?)` / `getClipTask(videoId, clipTaskId)` | `/videos/{videoId}/clipTask` |
+| `getTemplates()` | `GET /templates` |
+| `getBalance()` | `GET /user-billing` |
+| `getUsage(from?, to?, groupBy?)` | `GET /usage` |
+| `helpers.waitForTask` / `pollForRender` / `pollForTranscript` / `waitForClips` | polling helpers |
 
-For support, please open an issue or contact hi@zapcap.ai.
+Polling is fine for scripts. For production, [webhooks](https://platform.zapcap.ai/docs/guides/webhooks/) tell you when a task is done.
 
----
+## Other ways to use ZapCap
 
-Happy coding! 🎉
+- **AI assistants:** the hosted MCP server at `https://platform.zapcap.ai/mcp` works in Claude, ChatGPT, Cursor, VS Code and Claude Code ([guide](https://platform.zapcap.ai/docs/guides/ai-assistants/)).
+- **No code:** [n8n workflows](https://platform.zapcap.ai/docs/guides/n8n/) and the [Zapier app](https://platform.zapcap.ai/docs/guides/zapier/).
+
+## Changes in 1.1.0
+
+- Regenerated from the current API: translations, edits, clip tasks with rendered shorts, usage by tag, balance, fonts, multipart uploads, `ttl` on every create call. All types are exported from the package root.
+- New: `createTask`, `createTranslationTasks`, `editTask`, `updateTranscript`, `createClipTask`, `getClipTask`, `getBalance`, `getUsage`, `helpers.waitForTask`, `helpers.waitForClips`, `zapcap.api`.
+- `uploadVideo` also takes a `Buffer`. `basePath` is now used for every call (1.0.x sent some requests to the default host).
+- `pollForRender` now waits through transcription. It throws only when a transcript is waiting for approval, a task fails or the timeout passes.
+- axios 1.22 and form-data 4.0.7.
+
+## Support
+
+[Docs](https://platform.zapcap.ai/docs/) · [API reference](https://platform.zapcap.ai/docs/api/) · hi@zapcap.ai · issues welcome on this repository.
+
+MIT licensed.
