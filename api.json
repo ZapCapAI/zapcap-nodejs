@@ -1,0 +1,3038 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/videos/url": {
+      "post": {
+        "operationId": "uploadVideoByUrl",
+        "summary": "Upload a video by URL",
+        "description": "Upload a video by URL. Mimetypes allowed: `video/mp4`, `video/quicktime`",
+        "tags": [
+          "videos"
+        ],
+        "parameters": [
+          {
+            "name": "ttl",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "1d",
+                "7d",
+                "30d"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "URL of the video to upload. Mimetypes allowed: `video/mp4`, `video/quicktime`",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoUploadByUrlRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Endpoint for uploading a video using a URL. You can use the generated `id` in the `POST /api/videos/{id}/task` endpoint to create a task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateVideoResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/videos": {
+      "post": {
+        "operationId": "uploadVideo",
+        "summary": "Upload a video",
+        "description": "Upload a video via multipart/form-data. Mimetypes allowed: `video/mp4`, `video/quicktime`.",
+        "tags": [
+          "videos"
+        ],
+        "parameters": [
+          {
+            "name": "ttl",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "1d",
+                "7d",
+                "30d"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Video to upload. Mimetypes allowed: `video/mp4`, `video/quicktime`",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoUploadRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Endpoint for uploading a video. You can use the generated `id` in the `POST /api/videos/{id}/task` endpoint to create a task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateVideoResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "listVideos",
+        "summary": "Get list of all videos",
+        "description": "Get a paginated list of videos with metadata and associated task IDs.",
+        "tags": [
+          "videos"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "List all videos",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Endpoint for getting a list of all videos and associated task ids"
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/videos/upload": {
+      "post": {
+        "operationId": "createUpload",
+        "summary": "Initiate multipart video upload",
+        "description": "Start a multipart upload session. Each chunk must be >= 5MB except the last one.",
+        "tags": [
+          "videos"
+        ],
+        "parameters": [
+          {
+            "name": "ttl",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "1d",
+                "7d",
+                "30d"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVideoUploadRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Used for initiating a multipart upload. Each chunk must be >= 5mb except the last chunk.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateVideoUploadResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/videos/upload/complete": {
+      "post": {
+        "operationId": "completeUpload",
+        "summary": "Complete multipart video upload",
+        "description": "Complete a multipart upload session and create a video from the uploaded parts.",
+        "tags": [
+          "videos"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteVideoUploadRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Used for completing an upload session."
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/videos/{videoId}/task": {
+      "post": {
+        "operationId": "createTask",
+        "summary": "Create a video processing task",
+        "description": "Create a processing task for a video. The task runs asynchronously and can be polled via the task status endpoint. Webhooks are also supported for video tasks.",
+        "tags": [
+          "videos"
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ttl",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "1d",
+                "7d",
+                "30d"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVideoTaskRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Create a task for a video. This task will be processed asynchronously You can use the `GET /api/videos/:videoId/task/:id` endpoint to poll for the status.\nVideo id in request parameter is from the response of `POST /api/videos`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateVideoTaskResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/videos/{videoId}/tasks/{taskId}/edit": {
+      "post": {
+        "operationId": "editTask",
+        "summary": "Edit a task in plain words or with exact settings",
+        "description": "Change an existing task whose transcript is ready. Send exactly one of `message` or `changes` (both or neither gives 400). The change creates a NEW task from the same transcript; the original task is not changed. **`message`**: 1 to 1,000 characters in plain words, for example \"move the captions higher and make them yellow\"; the API's model turns it into settings. Up to 30 messages an hour per account (dry runs count). Removing filler words and changing words are not supported. **`changes`**: the exact settings, for callers (such as an AI assistant) that choose them themselves; no model is called and there is no message limit. It takes `templateId` (a public template from `GET /templates`), `renderOptions` (`styleOptions`: `top`, `fontSize`, `fontColor`, `fontUppercase`, `strokeColor`; `subsOptions`; `highlightOptions`), `transcribeSettings.broll.brollPercent`, `autoCutSettings.silenceRemoval`, `translateTo` and `exportSettings` (`aspectRatio`, `fit`, `fitPosition`), with the same names and limits as `POST /videos/{videoId}/task`; any other key gives 400. Sizes and positions are absolute values, not steps: `top` 0-80 is the % from the top of the frame (smaller = higher on screen) and `fontSize` 8-70. A value the task already has is ignored. **Reading the current settings**: every successful response has `current`, the original task's settings as it renders now (template look for this video's shape with the task's own overrides, in the same names as `changes`); send `{\"changes\": {}, \"dryRun\": true}` to read it without changing anything (200 with an empty `diff`). **Response**: the new `taskId`, `editedFromTaskId`, a plain `summary`, the `diff` of changed settings (`from` = the value the task renders with now), `unsupported` (things asked for that cannot be done, `message` only), `notApplied` and `current`. With `dryRun: true` nothing is created or charged and the planned `diff` is returned with status 200 (for `message`, a later real call asks the model again, so its plan can differ slightly). Without `dryRun`, a change that changes nothing gives 400. A call can take up to about a minute and every call without `dryRun` creates and charges a new task, so do not retry on a timeout: the first call may already have created the task. **Billing** is the same in both modes: the new task is charged exactly like creating the same task with `transcriptTaskId` yourself (one render, no new transcription). Unchanged b-roll is reused. The new task gets its own copy of the transcript (and of reused b-roll), stored with its own `ttl`, so `PUT /videos/{videoId}/task/{id}/transcript` on it does not change the original. Optional `notification` sets a webhook for the new task (same format as `POST /videos/{videoId}/task`); the webhook of the original is not copied. The new task gets the `ttl` of the original unless you send `ttl`. An original task or video past its `ttl`, or whose transcript is no longer stored, gives 410. A task whose transcript or translation is not finished, or whose translation failed, gives 400; so does a task saved from the web editor, and a language change on a dubbed or Localise MAX task.",
+        "tags": [
+          "videos"
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "taskId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ttl",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "1d",
+                "7d",
+                "30d"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditTaskRequestBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`dryRun: true`: nothing was created or charged. `diff` is what the edit would change (empty when nothing would) and `current` the original task's settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditTaskDryRunResponseDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The new task was created and is charged as one render. `current` is the original task's settings before the edit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditTaskResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/videos/{videoId}/tasks/translations": {
+      "post": {
+        "operationId": "createTranslationTasks",
+        "summary": "Create translated caption tasks for several languages",
+        "description": "Creates one captioning task per language in `translateTo` (1 to 20 languages, duplicates ignored) for the same video, and returns a task `id` per language. Each task renders its own captioned video and sends its own webhook when `notification` is set. Each language is billed like a separate single-language task. To transcribe once, pass the `transcriptTaskId` of a task of the same video, created without `translateTo`, whose transcript has finished: every language then translates that transcript instead of transcribing again (a transcript that has not finished, or one from a dubbed or Localise MAX task, is rejected). A language equal to `language` gets captions in that language, untranslated. Without `autoApprove: true`, each task waits for its own approve-transcript call before it renders. If an error stops the request part way, the response is still 201: `tasks` lists the tasks created (they will be processed and billed) and `notCreated` lists the languages to retry. Dubbing and Localise MAX are not supported here; use the single task endpoint per language for those.",
+        "tags": [
+          "videos"
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ttl",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "1d",
+                "7d",
+                "30d"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVideoTranslationTasksRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Caption one video in several languages with one request. Creates one task\nper `translateTo` language, each processed, billed and (with\n`notification`) reported by webhook exactly like a separate\n`POST /api/videos/:videoId/task` with that `translateTo`. Poll each\nreturned `taskId` with `GET /api/videos/:videoId/task/:id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateVideoTranslationTasksResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/videos/{videoId}/task/{id}": {
+      "get": {
+        "operationId": "getVideoTask",
+        "summary": "Get video task status and results",
+        "description": "Get the status and results of a video task, including transcript, download URL, and error details if failed.",
+        "tags": [
+          "videos"
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get the status of a video task initiated by `POST /api/videos/:videoId/task`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVideoTaskResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/videos/{videoId}/task/{id}/approve-transcript": {
+      "post": {
+        "operationId": "approveTranscript",
+        "summary": "Approve video task transcript",
+        "description": "Approve the transcript for the specified task. Returns no content when successful.",
+        "tags": [
+          "videos"
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Approves the transcription for a specific video task.\nThis action marks the transcription as reviewed and accepted,\nallowing the task to proceed to the next processing stage.\nA successful operation returns no content, indicating the approval has been\nrecorded, and the task is now queued for further processing according to its workflow."
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/videos/{videoId}/task/{id}/transcript": {
+      "get": {
+        "operationId": "getTranscript",
+        "summary": "Get video task transcript",
+        "description": "Get the transcript for a task as an array of word entries.",
+        "tags": [
+          "videos"
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Download the transcript",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WordEntryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "updateTranscript",
+        "summary": "Update video task transcript",
+        "description": "Update the transcript word entries for a task and return the updated transcript.",
+        "tags": [
+          "videos"
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Array of updated word entries",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UpdateWordEntryDto"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update the transcript",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WordEntryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/videos/{videoId}/clipTask/{id}": {
+      "get": {
+        "operationId": "getVideoClipTask",
+        "summary": "Get video clip task status and results",
+        "description": "Get the status and results (clips) of a video clip task.",
+        "tags": [
+          "videos"
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get the status of a video clip task initiated by `POST /api/videos/:videoId/clipTask`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVideoClipTaskResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/videos/{videoId}/clipTask": {
+      "post": {
+        "operationId": "createClipTask",
+        "summary": "Create a video clip task",
+        "description": "Create a clip generation task for a video. The task runs asynchronously and can be polled via the clip task status endpoint.",
+        "tags": [
+          "videos"
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ttl",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "1d",
+                "7d",
+                "30d"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVideoClipTaskRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Create a clip task for a video. This task will be processed asynchronously You can use the `GET /api/videos/:videoId/clipTask/:id` endpoint to poll for the status.\nVideo id in request parameter is from the response of `POST /api/videos`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateVideoTaskResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/fonts": {
+      "post": {
+        "operationId": "uploadFont",
+        "summary": "Upload a font file",
+        "description": "Upload a custom font for use in video rendering. Supported formats: .ttf, .otf, .woff, .woff2. Max size 50MB.",
+        "tags": [
+          "fonts"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "Font file to upload. Supported formats: .ttf, .otf, .woff, .woff2",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/FontUploadRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Font uploaded successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateFontResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid file format or subscription limit exceeded"
+          },
+          "413": {
+            "description": "Font file too large (max 50MB)"
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "listFonts",
+        "summary": "Get list of user fonts",
+        "description": "Retrieve a paginated list of fonts uploaded by the authenticated user.",
+        "tags": [
+          "fonts"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "List of fonts retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/fonts/{id}": {
+      "get": {
+        "operationId": "getFont",
+        "summary": "Get font details",
+        "description": "Get details for a specific font uploaded by the user, including metadata needed for rendering.",
+        "tags": [
+          "fonts"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Font details retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetFontResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Font not found"
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteFont",
+        "summary": "Delete a font",
+        "description": "Delete a font previously uploaded by the authenticated user.",
+        "tags": [
+          "fonts"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Font deleted successfully"
+          },
+          "404": {
+            "description": "Font not found"
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/templates": {
+      "get": {
+        "operationId": "getTemplates",
+        "summary": "Get list of all templates",
+        "description": "Retrieve the list of available templates including id, name, allowlisted categories, and preview URLs. Use the selected template id in the Create Task endpoint.",
+        "tags": [
+          "templates"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "1. Choose the template `id` from the response you wish to add to your video.\n2. Supply the chosen `id` in the `templateId` field of the Create Task endpint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TemplateDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/user-billing": {
+      "get": {
+        "operationId": "getUserBilling",
+        "summary": "Get remaining account balance",
+        "description": "Returns the authenticated account's remaining API credit balance in USD as a string.",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current account balance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserBillingResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/usage": {
+      "get": {
+        "operationId": "getUsage",
+        "summary": "Get usage by tag",
+        "description": "Returns task count, billed transcription and render seconds and the net amount charged (US dollars, after refunds) for video tasks created between `from` (inclusive) and `to` (exclusive), at most 31 days apart. Every charge for those tasks counts, whenever it was booked. Not included: storage of the uploaded original video (charged per video), clip tasks and tool tasks. A task that reuses another task's transcript (`transcriptTaskId`) shows no transcription: it is charged to the source task, under that task's tag, so tag the source task too. With `groupBy=tag` there is one row per task `tag` (case-sensitive), untagged tasks as `tag: null`, at most 1000 rows by amount (`truncated` is true when there were more, and the rows then do not add up to the total: call without `groupBy` for the full total). A report that takes longer than 15 seconds returns 503: use a shorter window. If too many usage reports are running at that moment, it returns 429: retry after a few seconds. Only your own account is included.",
+        "tags": [
+          "usage"
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Tasks created from this moment on (inclusive): a date (`2026-12-01`,\nread as UTC) or an ISO 8601 date-time with an offset. Defaults to 30 days\nbefore `to`.",
+            "example": "2026-12-01T00:00:00Z",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Tasks created before this moment (exclusive), same format as `from`.\nDefaults to now, or to 30 days after `from` if that is earlier. At most\n31 days after `from`.",
+            "example": "2027-01-01T00:00:00Z",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupBy",
+            "required": false,
+            "in": "query",
+            "description": "`tag` returns one row per task `tag` (untagged tasks as `tag: null`).\nLeave it out for a single total row.",
+            "schema": {
+              "enum": [
+                "tag"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usage of your own account's video tasks, optionally split by the `tag`\nyou set when creating each task.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageReportResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "ZapCap API",
+    "description": "API for generating amazing subtitles for your videos",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "zapcap",
+      "description": ""
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://api.zapcap.ai"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "API_KEY": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key"
+      }
+    },
+    "schemas": {
+      "VideoUploadByUrlRequestDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "VideoStatusEnum": {
+        "type": "string",
+        "enum": [
+          "todo",
+          "uploaded",
+          "inProgress",
+          "aborted"
+        ]
+      },
+      "CreateVideoResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "example": "uploaded",
+            "$ref": "#/components/schemas/VideoStatusEnum"
+          },
+          "id": {
+            "type": "string",
+            "description": "Use this `id` to create a video task",
+            "example": "cd97a23f-6c6d-4af7-ad66-b04ed4bb1c5e"
+          },
+          "storageId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "storageId"
+        ]
+      },
+      "VideoUploadRequestDto": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "UploadPartsDto": {
+        "type": "object",
+        "properties": {
+          "contentLength": {
+            "type": "number",
+            "description": "Size of part in bytes. Must be >= 5mb except for the last part.\nAs a recommendation chunk your file by at least 10mb for performance.",
+            "example": 10485760
+          }
+        },
+        "required": [
+          "contentLength"
+        ]
+      },
+      "CreateVideoUploadRequestDto": {
+        "type": "object",
+        "properties": {
+          "uploadParts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UploadPartsDto"
+            }
+          },
+          "filename": {
+            "type": "string",
+            "description": "Name of the file",
+            "example": "sample.mp4"
+          }
+        },
+        "required": [
+          "uploadParts",
+          "filename"
+        ]
+      },
+      "CreateVideoUploadResponseDto": {
+        "type": "object",
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "description": "Upload id you will need to pass back to the ZapCap API when finalising the upload session."
+          },
+          "videoId": {
+            "type": "string",
+            "description": "Video id which will be used for subsequent requests when processing the video."
+          },
+          "urls": {
+            "description": "Presigned upload URLs. You need to upload parts in the order the urls are returned in the array.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "storageId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uploadId",
+          "videoId",
+          "urls",
+          "storageId"
+        ]
+      },
+      "CompleteVideoUploadRequestDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "LocalisationSettingsDto": {
+        "type": "object",
+        "properties": {
+          "voiceId": {
+            "type": "string",
+            "description": "The stock voice that speaks the voiceover: `JBFqnCBsd6RMkjVDRZzb`\n(George, male) or `EXAVITQu4vr4xnSDxMaL` (Sarah, female).",
+            "example": "JBFqnCBsd6RMkjVDRZzb",
+            "enum": [
+              "JBFqnCBsd6RMkjVDRZzb",
+              "EXAVITQu4vr4xnSDxMaL"
+            ]
+          },
+          "script": {
+            "type": "string",
+            "description": "Text to voice over the video instead of its original speech, translated\ninto `translateTo` unless that is the video's own `language`. The\noriginal audio stays underneath, so this suits videos with music rather\nthan speech. Speaking it must take no longer than 1.6 times the video's\nlength at a natural pace (about 150 words a minute). A longer script fails\nthe request (or, for a video not yet processed, the task) before any\nwork starts.",
+            "example": "Sleep better tonight. This pillow keeps your neck aligned and ships free today.",
+            "maxLength": 3000
+          }
+        },
+        "required": [
+          "voiceId"
+        ]
+      },
+      "SubsOptionsDto": {
+        "type": "object",
+        "properties": {
+          "emoji": {
+            "type": "boolean",
+            "description": "Whether to enable or disable emojis in the subtitles.",
+            "example": true
+          },
+          "emojiAnimation": {
+            "type": "boolean",
+            "description": "Whether the emoji's should be animated or not.",
+            "example": true
+          },
+          "emphasizeKeywords": {
+            "type": "boolean",
+            "description": "Whether the important words should be highlighted or not.\nHighlighted keywords can be coloured different or stand out in a specific manner depending on the template chosen.\nIn most templates, the highlight keyword will be coloured randomly from from 3 colours which can be overridden using the `renderOptions.highlightOptions` object.",
+            "example": true
+          },
+          "animation": {
+            "type": "boolean",
+            "description": "Whether the subtitles should be animated.",
+            "example": true
+          },
+          "punctuation": {
+            "type": "boolean",
+            "description": "Whether punctuation should be added to the subtitles.",
+            "example": true
+          },
+          "displayWords": {
+            "type": "number",
+            "description": "Number of words to display. Note, this is a guidance, numbers shown won't strictly equal the provided value\nFor horizontal videos, the limit is 6-12, and for the rest the limit is 1-6",
+            "example": 2
+          }
+        }
+      },
+      "StyleOptionsDto": {
+        "type": "object",
+        "properties": {
+          "top": {
+            "type": "number",
+            "description": "The Y position of the subtitles, represented as a percentage of the video's height.\nThe higher the value, the lower the subtitles will be on the video.",
+            "example": 40
+          },
+          "fontUppercase": {
+            "type": "boolean",
+            "description": "Whether the subtitles should be uppercased.",
+            "example": true
+          },
+          "fontShadow": {
+            "type": "string",
+            "description": "Font shadow of subtitles.\ns - small\nm - medium\nl - large",
+            "example": "none",
+            "enum": [
+              "none",
+              "s",
+              "m",
+              "l"
+            ]
+          },
+          "fontSize": {
+            "type": "number",
+            "description": "Font size of subtitles.",
+            "example": 46
+          },
+          "fontWeight": {
+            "type": "number",
+            "description": "Font weight of subtitles. Refer to the numerical values for font-weight in css.",
+            "example": 900
+          },
+          "fontColor": {
+            "type": "string",
+            "description": "Base colour of subtitles.",
+            "example": "#ffffff"
+          },
+          "stroke": {
+            "type": "string",
+            "description": "Font stroke of subtitles.\ns - small\nm - medium\nl - large",
+            "example": "none",
+            "enum": [
+              "none",
+              "s",
+              "m",
+              "l"
+            ]
+          },
+          "strokeColor": {
+            "type": "string",
+            "description": "Color of the stroke.",
+            "example": "#000000"
+          },
+          "fontId": {
+            "type": "string",
+            "description": "ID of a font previously uploaded via POST /fonts. Takes precedence over\nany template default font when the task is rendered.",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          }
+        }
+      },
+      "HighlightOptionsDto": {
+        "type": "object",
+        "properties": {
+          "randomColourOne": {
+            "type": "string",
+            "description": "Random colour option one.",
+            "example": "#2bf82a"
+          },
+          "randomColourTwo": {
+            "type": "string",
+            "description": "Random colour option two.",
+            "example": "#fdfa14"
+          },
+          "randomColourThree": {
+            "type": "string",
+            "description": "Random colour option three.",
+            "example": "#f01916"
+          }
+        }
+      },
+      "RenderOptionsDto": {
+        "type": "object",
+        "properties": {
+          "subsOptions": {
+            "description": "This object controls the subtitle rows appearance and config.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubsOptionsDto"
+              }
+            ]
+          },
+          "styleOptions": {
+            "description": "This object controls the subtitles' font and config.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StyleOptionsDto"
+              }
+            ]
+          },
+          "highlightOptions": {
+            "description": "This object controls the colouring option of important words",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HighlightOptionsDto"
+              }
+            ]
+          }
+        }
+      },
+      "CustomBrollDto": {
+        "type": "object",
+        "properties": {
+          "startTime": {
+            "type": "number",
+            "description": "Start time of the broll in seconds",
+            "example": 10
+          },
+          "endTime": {
+            "type": "number",
+            "description": "End time of the broll in seconds",
+            "example": 20
+          },
+          "url": {
+            "type": "string",
+            "description": "URL of the broll. It must be publicly accessible.",
+            "example": "https://example.com/broll.mp4"
+          }
+        },
+        "required": [
+          "startTime",
+          "endTime",
+          "url"
+        ]
+      },
+      "BrollOptionsDto": {
+        "type": "object",
+        "properties": {
+          "brollPercent": {
+            "type": "number",
+            "description": "Percentage of brolls to use (0-100)",
+            "example": 50
+          },
+          "customBrolls": {
+            "description": "Custom brolls to use. Mutually exclusive with brollPercent.\nOverlapping brolls are not allowed (i.e., endTime of one broll must be less than or equal to startTime of the next one).\n\nBehavior in different scenarios:\n- Scenario 1: If the broll's time range is greater than the main video's duration, the broll will be truncated to match the video's duration.\n- Scenario 2: If the broll's time range is greater than the broll video's duration, the broll will be rendered in full and its last frame will be repeated as needed.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomBrollDto"
+            }
+          }
+        }
+      },
+      "TranscribeSettingsDto": {
+        "type": "object",
+        "properties": {
+          "broll": {
+            "description": "Configure brolls",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BrollOptionsDto"
+              }
+            ]
+          }
+        }
+      },
+      "ExportSettingsDto": {
+        "type": "object",
+        "properties": {
+          "fps": {
+            "type": "number",
+            "description": "FPS the video is exported with. Default is 30.\nCommon values: 23.976, 24, 25, 29.97, 30, 50, 59.94, 60"
+          },
+          "quality": {
+            "type": "string",
+            "description": "Quality of the export. Default is standard.\n\"standard\": 1080p\n\"quadHD\": 2k\n\"ultraHD\": 4k\n\nIgnored when `outputMode` is `transparent` and explicit `width`/`height`\nare provided.",
+            "enum": [
+              "standard",
+              "quadHD",
+              "ultraHD"
+            ]
+          },
+          "speed": {
+            "type": "string",
+            "description": "Speed of the export. Default is standard.\nIn general the next speed level should see 2x increase in export speed.",
+            "enum": [
+              "standard",
+              "fast",
+              "ultraFast"
+            ]
+          },
+          "greenScreen": {
+            "type": "boolean",
+            "description": "When enabled, exports the video with a green screen background.\nThis allows for easy compositing in video editing software.\nNote: This is an experimental flag — kept for backwards compatibility.\nPrefer `outputMode: \"greenScreen\"` going forward.\n@default false"
+          },
+          "outputMode": {
+            "type": "string",
+            "description": "Output mode controls how captions are composited.\n- `composited` (default): captions burned onto the source video. Output is .mp4.\n- `greenScreen`: captions on a #04F404 green canvas (chroma-key in NLE). Output is .mp4.\n- `transparent`: captions on a fully transparent canvas (alpha channel) for\n  NLE plugin overlays — no source video required. Output container depends\n  on `outputCodec`.\n\nWhen `transparent`, `width` and `height` are required.",
+            "enum": [
+              "composited",
+              "greenScreen",
+              "transparent"
+            ]
+          },
+          "outputCodec": {
+            "type": "string",
+            "description": "Codec for transparent-mode renders. Only valid when `outputMode` is `transparent`.\n- `prores4444` (default): ProRes 4444 in `.mov`. Editor-standard, drops\n  into every NLE natively. Larger files (~5GB / 60s 1080p).\n- `vp9`: VP9 with alpha in `.webm`. Smaller files; weaker NLE-native\n  support but plays in browsers.",
+            "enum": [
+              "prores4444",
+              "vp9"
+            ]
+          },
+          "width": {
+            "type": "number",
+            "description": "Output width in pixels. Required when `outputMode` is `transparent`.\nOtherwise defaults to the source video's resolution per `quality`.\nCannot be combined with `aspectRatio`."
+          },
+          "height": {
+            "type": "number",
+            "description": "Output height in pixels. Required when `outputMode` is `transparent`.\nOtherwise defaults to the source video's resolution per `quality`.\nCannot be combined with `aspectRatio`."
+          },
+          "aspectRatio": {
+            "type": "string",
+            "description": "Aspect ratio of the exported video. Default is `original`, which keeps\nthe source video's aspect ratio.\nWhen set to a preset ratio (`9:16`, `4:5`, `1:1`, `16:9`), the output\ndimensions are derived from the source video and the video is never\nupscaled. `quality` acts only as a cap: larger sources are downscaled to\nthe requested resolution tier, while smaller sources keep their\nsource-derived dimensions.\n\nCannot be combined with explicit `width`/`height`, and is not supported\nwhen `outputMode` is `transparent`.",
+            "example": "9:16",
+            "enum": [
+              "original",
+              "9:16",
+              "4:5",
+              "1:1",
+              "16:9"
+            ]
+          },
+          "fit": {
+            "type": "string",
+            "description": "How the source video is fitted into the target aspect ratio. Default is cover.\n- `cover`: the video fills the frame and the overflow is cropped. Use\n  `fitPosition` to pan the visible area.\n- `contain`: the full video is letterboxed over a blurred copy of itself.\n\nOnly valid when `aspectRatio` is set to a preset ratio (not `original`).",
+            "enum": [
+              "cover",
+              "contain"
+            ]
+          },
+          "fitPosition": {
+            "type": "number",
+            "description": "Pans the video along the cropped axis in `cover` mode, as a percentage\nbetween 0 and 100. Default is 50 (centered). Ignored when `fit` is\n`contain`.\n\nOnly valid when `aspectRatio` is set to a preset ratio (not `original`).",
+            "example": 50
+          },
+          "watermark": {
+            "type": "boolean",
+            "description": "When `true`, the render carries the ZapCap watermark. It can only add a\nwatermark: `false` or leaving it out never removes the free-trial\nwatermark. Default is false.\n@default false"
+          }
+        }
+      },
+      "NotificationDto": {
+        "type": "object",
+        "properties": {
+          "recipient": {
+            "type": "string",
+            "description": "A generic recipient. Its behavior will change depending on the notification type. For webhooks, the recipient is expected to be a webhook endpoint accepting a POST request.\n\nIn the POST request, a signature will be sent which you can use to verify the authenticity of the message. Your webhook secret can be found on https://platform.zapcap.ai/dashboard/api-key."
+          },
+          "type": {
+            "type": "string",
+            "description": "Specifies the type of notification to be sent. Currently, only webhook notifications are supported.",
+            "enum": [
+              "webhook"
+            ]
+          },
+          "notificationsFor": {
+            "type": "array",
+            "description": "Allows you to subscribe to task notifications for the chosen notification type.\n\nYou may select any combination of tasks. Once a corresponding task transitions to a terminal state, a notification will be sent.\n\nPlease note, if a task fails, a notification will be sent for only one of the events which was opted in to.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "transcript",
+                "render",
+                "renderProgress",
+                "tool",
+                "clip"
+              ]
+            }
+          }
+        },
+        "required": [
+          "recipient",
+          "type",
+          "notificationsFor"
+        ]
+      },
+      "UpdateWordEntryDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The subtitle text",
+            "example": "Hello"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of the entry",
+            "example": "word"
+          },
+          "end_time": {
+            "type": "number",
+            "description": "End time in seconds",
+            "example": 3.18
+          },
+          "start_time": {
+            "type": "number",
+            "description": "Start time in seconds",
+            "example": 2.12
+          },
+          "emoji": {
+            "type": "string",
+            "description": "Emoji representation of the word",
+            "nullable": true,
+            "example": "😊"
+          },
+          "important": {
+            "type": "boolean",
+            "description": "Indicates if the word is important, and should be highlighted."
+          },
+          "fontFamily": {
+            "type": "string",
+            "description": "Font family for rendering this specific word"
+          },
+          "fontWeight": {
+            "type": "number",
+            "description": "Font weight for rendering this specific word"
+          },
+          "fontFileKey": {
+            "type": "string",
+            "description": "Font file key for rendering this specific word"
+          },
+          "fontId": {
+            "type": "string",
+            "description": "Font ID to use for rendering this specific word. Must be a valid font ID owned by the user. This will be resolved to font properties and not stored.",
+            "example": "54abe67d-be14-4c78-800b-01d12bcfaaa6"
+          }
+        },
+        "required": [
+          "text",
+          "type",
+          "end_time",
+          "start_time"
+        ]
+      },
+      "AutoCutSettingsDto": {
+        "type": "object",
+        "properties": {
+          "silenceRemoval": {
+            "type": "number",
+            "description": "The lower the value, the less gap will be allowed between words.\nSo for fast cuts (shorter videos) a lower value should be used.\nValues allowed are between 0 and 1.",
+            "example": 0.3
+          },
+          "disfluencyRemoval": {
+            "type": "boolean",
+            "description": "Not supported yet: accepted but ignored, so filler words are not cut. Use silenceRemoval to cut pauses.",
+            "example": false,
+            "default": false
+          }
+        }
+      },
+      "ReferenceTranscriptEntryDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The phrase text (one SRT cue)",
+            "example": "Hello world, how are you?"
+          },
+          "start_time": {
+            "type": "number",
+            "description": "Start time in seconds (used for matching confidence)",
+            "example": 1.5
+          },
+          "end_time": {
+            "type": "number",
+            "description": "End time in seconds (used for matching confidence)",
+            "example": 3.2
+          }
+        },
+        "required": [
+          "text",
+          "start_time",
+          "end_time"
+        ]
+      },
+      "CreateVideoTaskRequestDto": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string",
+            "description": "Your own label for the brand, client or end customer this task is for,\nso you can split your usage by it with `GET /usage?groupBy=tag`.\nUp to 64 characters from `A-Z a-z 0-9 . _ : -`. It is returned on the\ntask and does not change processing or price.",
+            "example": "brand-acme",
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "Template `id` gotten from Get Templates endpoint",
+            "example": "a51c5222-47a7-4c37-b052-7b9853d66bf6"
+          },
+          "autoApprove": {
+            "type": "boolean",
+            "description": "Optional flag to automatically approve the task upon creation.\nWhen set to true, the task is immediately marked as approved, allowing it to proceed to the next stage of processing without requiring manual approval.\nThis is useful for workflows where immediate processing of the task is desired, bypassing the need for an explicit approval step.",
+            "default": false
+          },
+          "transcriptTaskId": {
+            "type": "string",
+            "description": "Providing this will copy the transcript from another task.\nThis is useful for workflows where you want to use the same transcript for multiple rendering tasks.\nIf the transcript's duration is longer than the video's duration, the transcript will be truncated. If the video's duration is longer, the video will not be truncated.\nIt will simply be rendered without the subtitles beyond the provided transcript.",
+            "example": "cd97a23f-6c6d-4af7-ad66-b04ed4bb1c5e"
+          },
+          "language": {
+            "type": "string",
+            "description": "Language the subtitles should be in\nValid languages:\n'af','am','ar','as','az','ba','be','bg','bn','bo','br','bs','ca','cs','cy','da',\n'de','el','en','es','et','eu','fa','fi','fo','fr','gl','gu','ha','haw','he','hi',\n'hr','ht','hu','hy','id','is','it','ja','jw','ka','kk','km','kn','ko','la','lb',\n'ln','lo','lt','lv','mg','mi','mk','ml','mn','mr','ms','mt','my','ne','nl','nn',\n'no','oc','pa','pl','ps','pt','ro','ru','sa','sd','si','sk','sl','sn','so','sq',\n'sr','su','sv','sw','ta','te','tg','th','tk','tl','tr','tt','uk','ur','uz','vi',\n'yi','yo','zh','yue'"
+          },
+          "translateTo": {
+            "type": "string",
+            "description": "Target language to translate the original transcript to."
+          },
+          "dub": {
+            "type": "boolean",
+            "description": "Generate AI dubbing: replace the spoken audio with a translated,\nvoice-cloned voiceover in the `translateTo` language. The captions are\ngenerated from the dubbed audio, so voice and subtitles stay in sync.\n\nRequires `translateTo`. Only supported for the default `composited` output\nmode (not `greenScreen`/`transparent`), and cannot be combined with a\nsupplied/copied transcript (`transcript`/`transcriptTaskId`).\n\nDubbing is billed as a per-minute add-on on top of the usual\ntranscription/render cost.",
+            "default": false
+          },
+          "localisation": {
+            "description": "Localise MAX: give the video a new voiceover in the `translateTo`\nlanguage. ZapCap transcribes the original speech (or takes\n`localisation.script`), translates its meaning, speaks it with a stock\nvoice timed to the original speech, and captions the new audio, so voice\nand subtitles match. The picture is unchanged; lips are not re-synced.\n\nRequires `language` (the language spoken in the video, or of the\nscript) and `translateTo`, one of:\n'en','es','fr','de','it','pt','nl','pl','sv','da','fi','cs','sk','bg','hr',\n'ro','el','tr','ru','uk','ar','hi','ta','id','ms','tl','ja','ko','zh','sl',\n'hu','et','lt','lv','no','vi','he','th','ca','sr','bs','mk','sq','af','sw',\n'ka','hy','az','kk','fa','ur','bn','te','ml','kn','mr','gu','pa','ne','is',\n'cy','gl','eu','be','mt'\n\nVideos can be up to 5 minutes long (your plan's maximum video length\nalso applies). For several languages, upload the\nvideo once and create one task per language. Cannot be combined with\n`dub`, `transcript`, `transcriptTaskId`, `referenceTranscript`,\n`autoCutSettings` or caption-only output (`greenScreen`/`transparent`).\n\nBilled per minute of source video for each language, in place of the\ntranscription charge; rendering is billed as usual.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalisationSettingsDto"
+              }
+            ]
+          },
+          "renderOptions": {
+            "description": "Override render defaults. You are able to control various aspects of the subtitles using this property.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderOptionsDto"
+              }
+            ]
+          },
+          "transcribeSettings": {
+            "description": "Configure transcribe options",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TranscribeSettingsDto"
+              }
+            ]
+          },
+          "exportSettings": {
+            "description": "Export settings.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExportSettingsDto"
+              }
+            ]
+          },
+          "notification": {
+            "description": "Configure notifications on task status change. Refer to the [docs](https://platform.zapcap.ai/docs/webhooks/) for a complete overview.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationDto"
+              }
+            ]
+          },
+          "transcript": {
+            "description": "This supports a \"Bring your own Transcription\" model. When this is supplied, the ZapCap API will not transcribe your video and instead use the provided value.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpdateWordEntryDto"
+            }
+          },
+          "autoCutSettings": {
+            "description": "Configure auto silence settings",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutoCutSettingsDto"
+              }
+            ]
+          },
+          "referenceTranscript": {
+            "description": "Reference transcript for spelling correction (phrase-level).\n\nUse this when you have an SRT file but need word-level timestamps.\nThe AI will transcribe the video to generate word timing, and use\nthese phrases to correct word spellings via matching.\n\nTiming bounds (start_time/end_time) improve matching confidence.\n\nIf you already have word-level timing, use the `transcript` field\ninstead to bypass transcription entirely.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceTranscriptEntryDto"
+            }
+          },
+          "dictionary": {
+            "description": "A list of domain-specific words or phrases (e.g., brand names, product names,\ntechnical terms) to improve transcription accuracy.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "templateId"
+        ]
+      },
+      "CreateVideoTaskResponseDto": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "description": "`id` to use when querying the processing task's status in the Get Video Task endpoint",
+            "example": "54abe67d-be14-4c78-800b-01d12bcfaaa6"
+          }
+        },
+        "required": [
+          "taskId"
+        ]
+      },
+      "EditTaskStyleOptionsDto": {
+        "type": "object",
+        "properties": {
+          "top": {
+            "type": "number",
+            "description": "Caption position: % from the top of the frame, 0-80. A smaller value is\nhigher on screen (to move captions up, send a smaller number than\n`current.renderOptions.styleOptions.top`).",
+            "example": 65,
+            "minimum": 0,
+            "maximum": 80
+          },
+          "fontSize": {
+            "type": "number",
+            "description": "Font size, 8-70 (absolute; compare with\n`current.renderOptions.styleOptions.fontSize`).",
+            "example": 8,
+            "minimum": 8,
+            "maximum": 70
+          },
+          "fontColor": {
+            "type": "string",
+            "description": "Text colour, `#RRGGBB`.",
+            "example": "#FFFF00",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "strokeColor": {
+            "type": "string",
+            "description": "Outline colour, `#RRGGBB`.",
+            "example": "#000000",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "fontUppercase": {
+            "type": "boolean",
+            "description": "Whether the captions are uppercased.",
+            "example": true
+          }
+        }
+      },
+      "EditTaskRenderOptionsDto": {
+        "type": "object",
+        "properties": {
+          "subsOptions": {
+            "description": "Caption rows: emoji, animation, punctuation, words on screen.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubsOptionsDto"
+              }
+            ]
+          },
+          "styleOptions": {
+            "description": "Caption position, size and colours.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditTaskStyleOptionsDto"
+              }
+            ]
+          },
+          "highlightOptions": {
+            "description": "Colours of highlighted keywords.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HighlightOptionsDto"
+              }
+            ]
+          }
+        }
+      },
+      "EditTaskBrollDto": {
+        "type": "object",
+        "properties": {
+          "brollPercent": {
+            "type": "number",
+            "description": "How much of the video gets automatic b-roll, 0-100 (0 = none).",
+            "example": 30,
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "brollPercent"
+        ]
+      },
+      "EditTaskTranscribeSettingsDto": {
+        "type": "object",
+        "properties": {
+          "broll": {
+            "description": "Automatic b-roll. Unchanged b-roll is reused, not made again.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditTaskBrollDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "broll"
+        ]
+      },
+      "EditTaskAutoCutSettingsDto": {
+        "type": "object",
+        "properties": {
+          "silenceRemoval": {
+            "type": "number",
+            "description": "Shortest pause (seconds) that is cut, 0-1. A smaller value cuts more;\n0 keeps every pause.",
+            "example": 0.3,
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "EditTaskExportSettingsDto": {
+        "type": "object",
+        "properties": {
+          "fitPosition": {
+            "type": "number",
+            "description": "Pans the crop in `cover` mode, 0-100 (50 = centred). Needs a\nnon-`original` aspect ratio.",
+            "example": 50,
+            "minimum": 0,
+            "maximum": 100
+          },
+          "aspectRatio": {
+            "type": "string",
+            "description": "Output aspect ratio; `original` keeps the source's.",
+            "example": "9:16",
+            "enum": [
+              "original",
+              "9:16",
+              "4:5",
+              "1:1",
+              "16:9"
+            ]
+          },
+          "fit": {
+            "type": "string",
+            "description": "How the video fills a new aspect ratio (`cover` crops, `contain`\nletterboxes). Needs a non-`original` aspect ratio.",
+            "enum": [
+              "cover",
+              "contain"
+            ]
+          }
+        }
+      },
+      "EditTaskChangesDto": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "description": "A public template `id` from `GET /templates`. A template switch starts\nfrom the new template's look (the original's own style overrides are\ndropped), plus any `renderOptions` sent with it.",
+            "example": "a51c5222-47a7-4c37-b052-7b9853d66bf6"
+          },
+          "renderOptions": {
+            "description": "Caption look (absolute values).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditTaskRenderOptionsDto"
+              }
+            ]
+          },
+          "transcribeSettings": {
+            "description": "Automatic b-roll amount.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditTaskTranscribeSettingsDto"
+              }
+            ]
+          },
+          "autoCutSettings": {
+            "description": "Silence cutting.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditTaskAutoCutSettingsDto"
+              }
+            ]
+          },
+          "translateTo": {
+            "type": "string",
+            "description": "Translate the captions into this language (ISO 639-1, same codes as\n`language` on `POST /videos/{videoId}/task`). Not for dubbed or\nLocalise MAX tasks.",
+            "example": "es"
+          },
+          "exportSettings": {
+            "description": "Output aspect ratio and framing.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditTaskExportSettingsDto"
+              }
+            ]
+          }
+        }
+      },
+      "EditTaskRequestBodyDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "The change in plain words (1 to 1,000 characters), turned into settings\nby the API's model. Send exactly one of `message` or `changes`.",
+            "example": "move the captions higher and make them yellow",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "changes": {
+            "description": "The change as exact settings; no model is called and there is no\nmessage limit. Send exactly one of `message` or `changes`. With\n`dryRun: true`, `changes: {}` only reads the task's `current` settings.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditTaskChangesDto"
+              }
+            ]
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "Plan only: nothing is created or charged (200 instead of 201).",
+            "example": false,
+            "default": false
+          },
+          "notification": {
+            "description": "Webhook for the NEW task (same format as `POST /videos/{videoId}/task`).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationDto"
+              }
+            ]
+          }
+        }
+      },
+      "EditTaskDiffEntryDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "object",
+            "description": "The value the original renders with now (null = not known).",
+            "example": 10,
+            "nullable": true
+          },
+          "to": {
+            "type": "object",
+            "description": "The new value.",
+            "example": 8,
+            "nullable": true
+          },
+          "path": {
+            "type": "string",
+            "description": "The changed setting, in request names.",
+            "example": "renderOptions.styleOptions.fontSize"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "path"
+        ]
+      },
+      "EditTaskNotAppliedDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "object",
+            "description": "The value the original renders with now (null = not known).",
+            "example": 10,
+            "nullable": true
+          },
+          "to": {
+            "type": "object",
+            "description": "The new value.",
+            "example": 8,
+            "nullable": true
+          },
+          "path": {
+            "type": "string",
+            "description": "The changed setting, in request names.",
+            "example": "renderOptions.styleOptions.fontSize"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why this part of the request was not applied."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "path",
+          "reason"
+        ]
+      },
+      "EditTaskCurrentStyleOptionsDto": {
+        "type": "object",
+        "properties": {
+          "top": {
+            "type": "object",
+            "nullable": true,
+            "description": "% from the top of the frame (smaller = higher).",
+            "example": 75
+          },
+          "fontSize": {
+            "type": "object",
+            "nullable": true,
+            "description": "Font size.",
+            "example": 10
+          },
+          "fontColor": {
+            "type": "object",
+            "nullable": true,
+            "description": "Text colour.",
+            "example": "#ffffff"
+          },
+          "fontUppercase": {
+            "type": "object",
+            "nullable": true
+          },
+          "strokeColor": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "top",
+          "fontSize",
+          "fontColor",
+          "fontUppercase",
+          "strokeColor"
+        ]
+      },
+      "EditTaskCurrentSubsOptionsDto": {
+        "type": "object",
+        "properties": {
+          "emoji": {
+            "type": "object",
+            "nullable": true
+          },
+          "emojiAnimation": {
+            "type": "object",
+            "nullable": true
+          },
+          "emphasizeKeywords": {
+            "type": "object",
+            "nullable": true
+          },
+          "animation": {
+            "type": "object",
+            "nullable": true
+          },
+          "punctuation": {
+            "type": "object",
+            "nullable": true
+          },
+          "displayWords": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "emoji",
+          "emojiAnimation",
+          "emphasizeKeywords",
+          "animation",
+          "punctuation",
+          "displayWords"
+        ]
+      },
+      "EditTaskCurrentHighlightOptionsDto": {
+        "type": "object",
+        "properties": {
+          "randomColourOne": {
+            "type": "object",
+            "nullable": true
+          },
+          "randomColourTwo": {
+            "type": "object",
+            "nullable": true
+          },
+          "randomColourThree": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "randomColourOne",
+          "randomColourTwo",
+          "randomColourThree"
+        ]
+      },
+      "EditTaskCurrentRenderOptionsDto": {
+        "type": "object",
+        "properties": {
+          "styleOptions": {
+            "$ref": "#/components/schemas/EditTaskCurrentStyleOptionsDto"
+          },
+          "subsOptions": {
+            "$ref": "#/components/schemas/EditTaskCurrentSubsOptionsDto"
+          },
+          "highlightOptions": {
+            "$ref": "#/components/schemas/EditTaskCurrentHighlightOptionsDto"
+          }
+        },
+        "required": [
+          "styleOptions",
+          "subsOptions",
+          "highlightOptions"
+        ]
+      },
+      "EditTaskCurrentBrollDto": {
+        "type": "object",
+        "properties": {
+          "brollPercent": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "brollPercent"
+        ]
+      },
+      "EditTaskCurrentTranscribeSettingsDto": {
+        "type": "object",
+        "properties": {
+          "broll": {
+            "$ref": "#/components/schemas/EditTaskCurrentBrollDto"
+          }
+        },
+        "required": [
+          "broll"
+        ]
+      },
+      "EditTaskCurrentAutoCutSettingsDto": {
+        "type": "object",
+        "properties": {
+          "silenceRemoval": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "silenceRemoval"
+        ]
+      },
+      "EditTaskCurrentExportSettingsDto": {
+        "type": "object",
+        "properties": {
+          "aspectRatio": {
+            "nullable": true,
+            "enum": [
+              "original",
+              "9:16",
+              "4:5",
+              "1:1",
+              "16:9"
+            ],
+            "type": "string"
+          },
+          "fit": {
+            "nullable": true,
+            "enum": [
+              "cover",
+              "contain"
+            ],
+            "type": "string"
+          },
+          "fitPosition": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "aspectRatio",
+          "fit",
+          "fitPosition"
+        ]
+      },
+      "EditTaskCurrentDto": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "object",
+            "nullable": true
+          },
+          "templateName": {
+            "type": "object",
+            "nullable": true
+          },
+          "language": {
+            "type": "object",
+            "nullable": true,
+            "description": "Language of the captions (`translateTo` of the task, else `language`).",
+            "example": "en"
+          },
+          "renderOptions": {
+            "$ref": "#/components/schemas/EditTaskCurrentRenderOptionsDto"
+          },
+          "transcribeSettings": {
+            "$ref": "#/components/schemas/EditTaskCurrentTranscribeSettingsDto"
+          },
+          "autoCutSettings": {
+            "$ref": "#/components/schemas/EditTaskCurrentAutoCutSettingsDto"
+          },
+          "exportSettings": {
+            "$ref": "#/components/schemas/EditTaskCurrentExportSettingsDto"
+          }
+        },
+        "required": [
+          "templateId",
+          "templateName",
+          "language",
+          "renderOptions",
+          "transcribeSettings",
+          "autoCutSettings",
+          "exportSettings"
+        ]
+      },
+      "EditTaskDryRunResponseDto": {
+        "type": "object",
+        "properties": {
+          "dryRun": {
+            "type": "boolean",
+            "description": "Always true: nothing was created or charged."
+          },
+          "summary": {
+            "description": "One plain line per change.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "diff": {
+            "description": "The changes the edit would make. Empty when nothing would change.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditTaskDiffEntryDto"
+            }
+          },
+          "unsupported": {
+            "description": "What was asked for that an edit cannot do (`message` only).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notApplied": {
+            "description": "Parts of the request not applied, with the reason.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditTaskNotAppliedDto"
+            }
+          },
+          "current": {
+            "description": "The original task's settings as it renders now.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditTaskCurrentDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "dryRun",
+          "summary",
+          "diff",
+          "unsupported",
+          "notApplied",
+          "current"
+        ]
+      },
+      "EditTaskResponseDto": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "description": "The NEW task (poll it with `GET /videos/{videoId}/task/{taskId}`).",
+            "example": "54abe67d-be14-4c78-800b-01d12bcfaaa6"
+          },
+          "editedFromTaskId": {
+            "type": "string",
+            "description": "The task the edit was made from (unchanged)."
+          },
+          "summary": {
+            "description": "One plain line per change.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "diff": {
+            "description": "The changes made.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditTaskDiffEntryDto"
+            }
+          },
+          "unsupported": {
+            "description": "What was asked for that an edit cannot do (`message` only).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notApplied": {
+            "description": "Parts of the request not applied, with the reason.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditTaskNotAppliedDto"
+            }
+          },
+          "current": {
+            "description": "The original task's settings as it rendered before this edit.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditTaskCurrentDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "taskId",
+          "editedFromTaskId",
+          "summary",
+          "diff",
+          "unsupported",
+          "notApplied",
+          "current"
+        ]
+      },
+      "CreateVideoTranslationTasksRequestDto": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string",
+            "description": "Your own label for the brand, client or end customer this task is for,\nso you can split your usage by it with `GET /usage?groupBy=tag`.\nUp to 64 characters from `A-Z a-z 0-9 . _ : -`. It is returned on the\ntask and does not change processing or price.",
+            "example": "brand-acme",
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "translateTo": {
+            "description": "Languages to caption the video in, as ISO 639-1 codes from the same list\nas `language`. One task is created per language, each with its own task\n`id`, status, rendered video and webhook (if `notification` is set).\nDuplicates are ignored. At least 1 and at most 20 different languages.\n\nEvery language is billed exactly like a separate `POST\n/videos/{videoId}/task` with that `translateTo`. To transcribe only once,\npass `transcriptTaskId` of a task whose transcript has finished (or\nsupply `transcript`): every language then translates that transcript\ninstead of transcribing the video again, so no transcription is charged\nfor them. `transcriptTaskId` must be a task of the same video created\nwithout `translateTo` (a transcript that has not finished, or a dub or\nLocalise MAX task, is rejected). Without either, each language transcribes\nthe video itself. A language equal to `language` gets captions in that\nlanguage, untranslated.",
+            "example": [
+              "es",
+              "fr",
+              "de"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "templateId": {
+            "type": "string",
+            "description": "Template `id` gotten from Get Templates endpoint",
+            "example": "a51c5222-47a7-4c37-b052-7b9853d66bf6"
+          },
+          "autoApprove": {
+            "type": "boolean",
+            "description": "Optional flag to automatically approve the task upon creation.\nWhen set to true, the task is immediately marked as approved, allowing it to proceed to the next stage of processing without requiring manual approval.\nThis is useful for workflows where immediate processing of the task is desired, bypassing the need for an explicit approval step.",
+            "default": false
+          },
+          "transcriptTaskId": {
+            "type": "string",
+            "description": "Providing this will copy the transcript from another task.\nThis is useful for workflows where you want to use the same transcript for multiple rendering tasks.\nIf the transcript's duration is longer than the video's duration, the transcript will be truncated. If the video's duration is longer, the video will not be truncated.\nIt will simply be rendered without the subtitles beyond the provided transcript.",
+            "example": "cd97a23f-6c6d-4af7-ad66-b04ed4bb1c5e"
+          },
+          "language": {
+            "type": "string",
+            "description": "Language the subtitles should be in\nValid languages:\n'af','am','ar','as','az','ba','be','bg','bn','bo','br','bs','ca','cs','cy','da',\n'de','el','en','es','et','eu','fa','fi','fo','fr','gl','gu','ha','haw','he','hi',\n'hr','ht','hu','hy','id','is','it','ja','jw','ka','kk','km','kn','ko','la','lb',\n'ln','lo','lt','lv','mg','mi','mk','ml','mn','mr','ms','mt','my','ne','nl','nn',\n'no','oc','pa','pl','ps','pt','ro','ru','sa','sd','si','sk','sl','sn','so','sq',\n'sr','su','sv','sw','ta','te','tg','th','tk','tl','tr','tt','uk','ur','uz','vi',\n'yi','yo','zh','yue'"
+          },
+          "renderOptions": {
+            "description": "Override render defaults. You are able to control various aspects of the subtitles using this property.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderOptionsDto"
+              }
+            ]
+          },
+          "transcribeSettings": {
+            "description": "Configure transcribe options",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TranscribeSettingsDto"
+              }
+            ]
+          },
+          "exportSettings": {
+            "description": "Export settings.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExportSettingsDto"
+              }
+            ]
+          },
+          "notification": {
+            "description": "Configure notifications on task status change. Refer to the [docs](https://platform.zapcap.ai/docs/webhooks/) for a complete overview.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationDto"
+              }
+            ]
+          },
+          "transcript": {
+            "description": "This supports a \"Bring your own Transcription\" model. When this is supplied, the ZapCap API will not transcribe your video and instead use the provided value.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpdateWordEntryDto"
+            }
+          },
+          "autoCutSettings": {
+            "description": "Configure auto silence settings",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutoCutSettingsDto"
+              }
+            ]
+          },
+          "referenceTranscript": {
+            "description": "Reference transcript for spelling correction (phrase-level).\n\nUse this when you have an SRT file but need word-level timestamps.\nThe AI will transcribe the video to generate word timing, and use\nthese phrases to correct word spellings via matching.\n\nTiming bounds (start_time/end_time) improve matching confidence.\n\nIf you already have word-level timing, use the `transcript` field\ninstead to bypass transcription entirely.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceTranscriptEntryDto"
+            }
+          },
+          "dictionary": {
+            "description": "A list of domain-specific words or phrases (e.g., brand names, product names,\ntechnical terms) to improve transcription accuracy.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "translateTo",
+          "templateId"
+        ]
+      },
+      "CreateVideoTranslationTaskDto": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "description": "Language the task's captions are translated into",
+            "example": "es"
+          },
+          "taskId": {
+            "type": "string",
+            "description": "`id` to use when querying this language's task in the Get Video Task endpoint",
+            "example": "54abe67d-be14-4c78-800b-01d12bcfaaa6"
+          }
+        },
+        "required": [
+          "language",
+          "taskId"
+        ]
+      },
+      "CreateVideoTranslationTasksResponseDto": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "description": "One task per requested language, in request order (duplicates removed)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateVideoTranslationTaskDto"
+            }
+          },
+          "notCreated": {
+            "description": "Languages whose task could not be created because an error stopped the\nrequest part way; empty when every task was created. The tasks in `tasks`\nare queued and will be processed and billed, so retry only these.",
+            "example": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "tasks",
+          "notCreated"
+        ]
+      },
+      "VideoTaskStatusEnum": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "transcribing",
+          "transcriptionCompleted",
+          "rendering",
+          "completed",
+          "failed"
+        ]
+      },
+      "BrollOption": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "string"
+          },
+          "startTime": {
+            "type": "number"
+          },
+          "endTime": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "preview",
+          "startTime",
+          "endTime"
+        ]
+      },
+      "GetVideoTaskResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "example": "completed",
+            "$ref": "#/components/schemas/VideoTaskStatusEnum"
+          },
+          "id": {
+            "type": "string",
+            "example": "54abe67d-be14-4c78-800b-01d12bcfaaa6"
+          },
+          "transcript": {
+            "type": "string",
+            "nullable": true,
+            "description": "Url to download the transcript. Link is valid for 1 hour."
+          },
+          "brolls": {
+            "nullable": true,
+            "description": "Broll clips",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrollOption"
+            }
+          },
+          "downloadUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Url to download the final file. Link is valid for 1 hour"
+          },
+          "storageIds": {
+            "type": "object",
+            "properties": {
+              "original": {
+                "type": "string",
+                "nullable": true
+              },
+              "dubbed": {
+                "type": "string",
+                "nullable": true
+              },
+              "transcript": {
+                "type": "string",
+                "nullable": true
+              },
+              "render": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "original",
+              "dubbed",
+              "transcript",
+              "render"
+            ]
+          },
+          "transcriptApproved": {
+            "type": "boolean",
+            "description": "Whether the transcript has been approved."
+          },
+          "tag": {
+            "type": "string",
+            "nullable": true,
+            "description": "The `tag` the task was created with, or null.",
+            "example": "brand-acme"
+          },
+          "video": {
+            "type": "object",
+            "properties": {
+              "duration": {
+                "type": "number"
+              },
+              "width": {
+                "type": "number"
+              },
+              "height": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "duration",
+              "width",
+              "height"
+            ]
+          },
+          "error": {
+            "type": "string",
+            "description": "Error description"
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "transcript",
+          "brolls",
+          "downloadUrl",
+          "storageIds",
+          "video"
+        ]
+      },
+      "WordEntryDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The subtitle text",
+            "example": "Hello"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of the entry",
+            "example": "word"
+          },
+          "confidence": {
+            "type": "number",
+            "description": "Confidence score for the word recognition",
+            "example": 0.95
+          },
+          "end_time": {
+            "type": "number",
+            "description": "End time in seconds",
+            "example": 3.18
+          },
+          "start_time": {
+            "type": "number",
+            "description": "Start time in seconds",
+            "example": 2.12
+          },
+          "emoji": {
+            "type": "string",
+            "description": "Emoji representation of the word",
+            "nullable": true,
+            "example": "😊"
+          },
+          "important": {
+            "type": "boolean",
+            "description": "Indicates if the word is important, and should be highlighted."
+          },
+          "fontFamily": {
+            "type": "string",
+            "description": "Font family for rendering this specific word"
+          },
+          "fontWeight": {
+            "type": "number",
+            "description": "Font weight for rendering this specific word"
+          },
+          "fontFileKey": {
+            "type": "string",
+            "description": "Font file key for rendering this specific word"
+          }
+        },
+        "required": [
+          "text",
+          "type",
+          "confidence",
+          "end_time",
+          "start_time"
+        ]
+      },
+      "VideoClipTaskStatusEnum": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "completed",
+          "failed",
+          "clipping",
+          "clipped"
+        ]
+      },
+      "GetVideoClipTaskResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "example": "completed",
+            "$ref": "#/components/schemas/VideoClipTaskStatusEnum"
+          },
+          "id": {
+            "type": "string",
+            "example": "54abe67d-be14-4c78-800b-01d12bcfaaa6"
+          },
+          "clips": {
+            "type": "object",
+            "description": "Array of clips. In `clips_metadata` mode, best first; with `render` each\nclip carries `render`: its caption task (`taskId`, `videoId`), `status`,\n`layout` (`crop` or `split`) and, once `completed`, `downloadUrl`."
+          },
+          "storageIds": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "type": "string"
+              },
+              "transcript": {
+                "type": "string"
+              },
+              "original": {
+                "type": "string"
+              }
+            }
+          },
+          "error": {
+            "type": "string",
+            "description": "Error description"
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "clips",
+          "storageIds"
+        ]
+      },
+      "ClipSourceRangeDto": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "number",
+            "example": 0
+          },
+          "end": {
+            "type": "number",
+            "example": 1800
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ]
+      },
+      "ClipRenderRequestDto": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "description": "Template `id` from the Get Templates endpoint, used for the captions.",
+            "example": "a51c5222-47a7-4c37-b052-7b9853d66bf6"
+          },
+          "layout": {
+            "type": "string",
+            "description": "`auto` (default): one crop that follows the speaker, or two speakers\nstacked top and bottom when a shot clearly shows both. `crop`: never split.",
+            "enum": [
+              "auto",
+              "crop"
+            ]
+          }
+        },
+        "required": [
+          "templateId"
+        ]
+      },
+      "CreateVideoClipTaskRequestDto": {
+        "type": "object",
+        "properties": {
+          "maxClips": {
+            "type": "number",
+            "description": "Maximum number of clips that can be returned.\nNote: Number of clips returned can be less than the specified value\nMust be >= 1 && <= 5, or <= 20 with clipExtractMode `clips_metadata`\nYou will only be charged based on the number of clips returned, not the value of maxClips"
+          },
+          "durationRange": {
+            "type": "string",
+            "enum": [
+              "lt_30s",
+              "gte_30s_lt_60s",
+              "gte_60s_lt_90s",
+              "gte_90s_lt_180s"
+            ]
+          },
+          "clipExtractMode": {
+            "type": "string",
+            "description": "Required. Send `clips_metadata`: the best moments of the video, best\nfirst, as timestamps, or as finished 9:16 shorts with `render`. `auto` is\nnot available: a request with `auto`, or without this field, gets a 400.",
+            "example": "clips_metadata",
+            "enum": [
+              "auto",
+              "manual",
+              "clips_metadata"
+            ]
+          },
+          "transcriptTaskId": {
+            "type": "string",
+            "description": "`clips_metadata` only. Id of a caption task on the same video that has\nfinished transcribing; its word-level transcript is reused, so the video\nis not transcribed a second time and no transcription fee is charged.",
+            "example": "54abe67d-be14-4c78-800b-01d12bcfaaa6"
+          },
+          "language": {
+            "type": "string",
+            "description": "Language hint for transcription when no transcript task is reused.",
+            "example": "en"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "`clips_metadata` only. What to look for, in plain words. Clips that match\nit are preferred; without it the most engaging moments are returned.",
+            "example": "Moments where the guest talks about pricing mistakes"
+          },
+          "range": {
+            "description": "`clips_metadata` only. Only look for clips inside this part of the\nsource video (seconds). Defaults to the whole video.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClipSourceRangeDto"
+              }
+            ]
+          },
+          "render": {
+            "description": "`clips_metadata` only, and needs `transcriptTaskId`. Also render every\npicked clip as a 9:16 captioned short. Without it only timestamps are\nreturned.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClipRenderRequestDto"
+              }
+            ]
+          },
+          "notification": {
+            "description": "`clips_metadata` only. A webhook called when the task ends: `clip` sends\none event when the clips are picked (or the task fails); with `render`,\n`render` also sends one event per rendered short when it finishes.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "maxClips",
+          "durationRange",
+          "clipExtractMode"
+        ]
+      },
+      "FontUploadRequestDto": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "Font file to upload. Supported formats: .ttf, .otf, .woff, .woff2"
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "CreateFontResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id of the font",
+            "example": "54abe67d-be14-4c78-800b-01d12bcfaaa6"
+          },
+          "filename": {
+            "type": "string",
+            "description": "Filename of the uploaded font",
+            "example": "MyCustomFont.ttf"
+          },
+          "fontFamily": {
+            "type": "string",
+            "description": "Font family name extracted from the font",
+            "example": "Roboto"
+          },
+          "fontStyle": {
+            "type": "string",
+            "description": "Font style (weight/style combination)",
+            "example": "Regular, Bold, Italic, Bold Italic"
+          },
+          "remainingFontLimit": {
+            "type": "number",
+            "description": "Number of fonts the user can still upload based on their subscription tier",
+            "example": 4
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "fontFamily",
+          "fontStyle",
+          "remainingFontLimit"
+        ]
+      },
+      "GetFontResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id of the font",
+            "example": "54abe67d-be14-4c78-800b-01d12bcfaaa6"
+          },
+          "filename": {
+            "type": "string",
+            "description": "Filename of the uploaded font",
+            "example": "MyCustomFont.ttf"
+          },
+          "fontFamily": {
+            "type": "string",
+            "description": "Font family name extracted from the font",
+            "example": "Roboto"
+          },
+          "fontStyle": {
+            "type": "string",
+            "description": "Font style (weight/style combination)",
+            "example": "Regular, Bold, Italic, Bold Italic"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When the font was uploaded",
+            "example": "2024-01-15T10:30:00Z"
+          },
+          "downloadUrl": {
+            "type": "string",
+            "description": "Presigned download URL (valid for 1 hour)",
+            "example": "https://s3.amazonaws.com/bucket/fonts/user123/font456.ttf?signature=..."
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "fontFamily",
+          "fontStyle",
+          "createdAt"
+        ]
+      },
+      "TemplateDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "a51c5222-47a7-4c37-b052-7b9853d66bf6"
+          },
+          "categories": {
+            "description": "Categories the template can be belongs to. Animated has animated emojis, highlighted has highlighted emphasis words, and basic has no emojis.",
+            "example": [
+              "animated",
+              "highlighted",
+              "basic"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "previewUrl": {
+            "type": "string",
+            "description": "URL to the preview video of the template. The video is a 1 second preview of the template.",
+            "example": "https://cdn.zapcap.ai/templates/7b946549-ae16-4085-9dd3-c20c82504daa.mp4",
+            "deprecated": true
+          },
+          "previews": {
+            "type": "object",
+            "properties": {
+              "previewMp4": {
+                "type": "string"
+              },
+              "previewGif": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "previewMp4",
+              "previewGif"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "categories",
+          "previewUrl",
+          "previews"
+        ]
+      },
+      "UserBillingResponseDto": {
+        "type": "object",
+        "properties": {
+          "balance": {
+            "type": "string",
+            "description": "Available balance in USD",
+            "example": "30"
+          }
+        },
+        "required": [
+          "balance"
+        ]
+      },
+      "UsageReportRowDto": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string",
+            "nullable": true,
+            "description": "The task `tag` this row covers; null for untagged tasks. Only present\nwith `groupBy=tag`.",
+            "example": "brand-acme"
+          },
+          "taskCount": {
+            "type": "number",
+            "description": "Video tasks created in the window that have at least one charge.",
+            "example": 12
+          },
+          "transcribeSeconds": {
+            "type": "number",
+            "description": "Seconds billed for transcription, summed over every charge that was not\nrefunded (a task charged twice, e.g. after a retry, counts twice).",
+            "example": 540.5
+          },
+          "renderSeconds": {
+            "type": "number",
+            "description": "Seconds billed for rendering, summed over every charge that was not\nrefunded (a task charged twice, e.g. after a retry, counts twice).",
+            "example": 538.2
+          },
+          "amount": {
+            "type": "string",
+            "description": "Net US dollars charged to your API balance for these tasks, whenever the\ncharge was booked: transcription, rendering, dubbing, Localise MAX and\nstorage of the task's outputs, after refunds. Not included: storage of\nthe uploaded original video (charged per video, not per task), clip tasks\nand tool tasks. A task that reuses another task's transcript\n(`transcriptTaskId`) has no transcription charge: it is on the source\ntask, under the source task's own tag, so tag the source task too.",
+            "example": "4.21000000"
+          }
+        },
+        "required": [
+          "taskCount",
+          "transcribeSeconds",
+          "renderSeconds",
+          "amount"
+        ]
+      },
+      "UsageReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-12-01T00:00:00.000Z"
+          },
+          "to": {
+            "type": "string",
+            "example": "2027-01-01T00:00:00.000Z"
+          },
+          "currency": {
+            "type": "string",
+            "example": "USD"
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when there were more than 1000 tags in the window: only the 1000\nwith the highest amount are returned, so the rows then do not add up to\nyour total. Call without `groupBy` for the full total, which is never cut,\nor ask for a shorter window to see the rest.",
+            "example": false
+          },
+          "data": {
+            "description": "One row per tag with `groupBy=tag` (at most 1000), otherwise one total row.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsageReportRowDto"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "currency",
+          "truncated",
+          "data"
+        ]
+      }
+    }
+  }
+}

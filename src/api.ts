@@ -26,6 +26,236 @@ import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerM
 /**
  * 
  * @export
+ * @interface AutoCutSettingsDto
+ */
+export interface AutoCutSettingsDto {
+    /**
+     * The lower the value, the less gap will be allowed between words. So for fast cuts (shorter videos) a lower value should be used. Values allowed are between 0 and 1.
+     * @type {number}
+     * @memberof AutoCutSettingsDto
+     */
+    'silenceRemoval'?: number;
+    /**
+     * Not supported yet: accepted but ignored, so filler words are not cut. Use silenceRemoval to cut pauses.
+     * @type {boolean}
+     * @memberof AutoCutSettingsDto
+     */
+    'disfluencyRemoval'?: boolean;
+}
+/**
+ * 
+ * @export
+ * @interface BrollOption
+ */
+export interface BrollOption {
+    /**
+     * 
+     * @type {string}
+     * @memberof BrollOption
+     */
+    'keyword'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof BrollOption
+     */
+    'preview': string;
+    /**
+     * 
+     * @type {number}
+     * @memberof BrollOption
+     */
+    'startTime': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof BrollOption
+     */
+    'endTime': number;
+}
+/**
+ * 
+ * @export
+ * @interface BrollOptionsDto
+ */
+export interface BrollOptionsDto {
+    /**
+     * Percentage of brolls to use (0-100)
+     * @type {number}
+     * @memberof BrollOptionsDto
+     */
+    'brollPercent'?: number;
+    /**
+     * Custom brolls to use. Mutually exclusive with brollPercent. Overlapping brolls are not allowed (i.e., endTime of one broll must be less than or equal to startTime of the next one).  Behavior in different scenarios: - Scenario 1: If the broll\'s time range is greater than the main video\'s duration, the broll will be truncated to match the video\'s duration. - Scenario 2: If the broll\'s time range is greater than the broll video\'s duration, the broll will be rendered in full and its last frame will be repeated as needed.
+     * @type {Array<CustomBrollDto>}
+     * @memberof BrollOptionsDto
+     */
+    'customBrolls'?: Array<CustomBrollDto>;
+}
+/**
+ * 
+ * @export
+ * @interface ClipRenderRequestDto
+ */
+export interface ClipRenderRequestDto {
+    /**
+     * Template `id` from the Get Templates endpoint, used for the captions.
+     * @type {string}
+     * @memberof ClipRenderRequestDto
+     */
+    'templateId': string;
+    /**
+     * `auto` (default): one crop that follows the speaker, or two speakers stacked top and bottom when a shot clearly shows both. `crop`: never split.
+     * @type {string}
+     * @memberof ClipRenderRequestDto
+     */
+    'layout'?: ClipRenderRequestDtoLayoutEnum;
+}
+
+export const ClipRenderRequestDtoLayoutEnum = {
+    Auto: 'auto',
+    Crop: 'crop'
+} as const;
+
+export type ClipRenderRequestDtoLayoutEnum = typeof ClipRenderRequestDtoLayoutEnum[keyof typeof ClipRenderRequestDtoLayoutEnum];
+
+/**
+ * 
+ * @export
+ * @interface ClipSourceRangeDto
+ */
+export interface ClipSourceRangeDto {
+    /**
+     * 
+     * @type {number}
+     * @memberof ClipSourceRangeDto
+     */
+    'start': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ClipSourceRangeDto
+     */
+    'end': number;
+}
+/**
+ * 
+ * @export
+ * @interface CreateFontResponseDto
+ */
+export interface CreateFontResponseDto {
+    /**
+     * Id of the font
+     * @type {string}
+     * @memberof CreateFontResponseDto
+     */
+    'id': string;
+    /**
+     * Filename of the uploaded font
+     * @type {string}
+     * @memberof CreateFontResponseDto
+     */
+    'filename': string;
+    /**
+     * Font family name extracted from the font
+     * @type {string}
+     * @memberof CreateFontResponseDto
+     */
+    'fontFamily': string;
+    /**
+     * Font style (weight/style combination)
+     * @type {string}
+     * @memberof CreateFontResponseDto
+     */
+    'fontStyle': string;
+    /**
+     * Number of fonts the user can still upload based on their subscription tier
+     * @type {number}
+     * @memberof CreateFontResponseDto
+     */
+    'remainingFontLimit': number;
+}
+/**
+ * 
+ * @export
+ * @interface CreateVideoClipTaskRequestDto
+ */
+export interface CreateVideoClipTaskRequestDto {
+    /**
+     * Maximum number of clips that can be returned. Note: Number of clips returned can be less than the specified value Must be >= 1 && <= 5, or <= 20 with clipExtractMode `clips_metadata` You will only be charged based on the number of clips returned, not the value of maxClips
+     * @type {number}
+     * @memberof CreateVideoClipTaskRequestDto
+     */
+    'maxClips': number;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateVideoClipTaskRequestDto
+     */
+    'durationRange': CreateVideoClipTaskRequestDtoDurationRangeEnum;
+    /**
+     * Required. Send `clips_metadata`: the best moments of the video, best first, as timestamps, or as finished 9:16 shorts with `render`. `auto` is not available: a request with `auto`, or without this field, gets a 400.
+     * @type {string}
+     * @memberof CreateVideoClipTaskRequestDto
+     */
+    'clipExtractMode': CreateVideoClipTaskRequestDtoClipExtractModeEnum;
+    /**
+     * `clips_metadata` only. Id of a caption task on the same video that has finished transcribing; its word-level transcript is reused, so the video is not transcribed a second time and no transcription fee is charged.
+     * @type {string}
+     * @memberof CreateVideoClipTaskRequestDto
+     */
+    'transcriptTaskId'?: string;
+    /**
+     * Language hint for transcription when no transcript task is reused.
+     * @type {string}
+     * @memberof CreateVideoClipTaskRequestDto
+     */
+    'language'?: string;
+    /**
+     * `clips_metadata` only. What to look for, in plain words. Clips that match it are preferred; without it the most engaging moments are returned.
+     * @type {string}
+     * @memberof CreateVideoClipTaskRequestDto
+     */
+    'prompt'?: string;
+    /**
+     * `clips_metadata` only. Only look for clips inside this part of the source video (seconds). Defaults to the whole video.
+     * @type {ClipSourceRangeDto}
+     * @memberof CreateVideoClipTaskRequestDto
+     */
+    'range'?: ClipSourceRangeDto;
+    /**
+     * `clips_metadata` only, and needs `transcriptTaskId`. Also render every picked clip as a 9:16 captioned short. Without it only timestamps are returned.
+     * @type {ClipRenderRequestDto}
+     * @memberof CreateVideoClipTaskRequestDto
+     */
+    'render'?: ClipRenderRequestDto;
+    /**
+     * `clips_metadata` only. A webhook called when the task ends: `clip` sends one event when the clips are picked (or the task fails); with `render`, `render` also sends one event per rendered short when it finishes.
+     * @type {NotificationDto}
+     * @memberof CreateVideoClipTaskRequestDto
+     */
+    'notification'?: NotificationDto;
+}
+
+export const CreateVideoClipTaskRequestDtoDurationRangeEnum = {
+    Lt30s: 'lt_30s',
+    Gte30sLt60s: 'gte_30s_lt_60s',
+    Gte60sLt90s: 'gte_60s_lt_90s',
+    Gte90sLt180s: 'gte_90s_lt_180s'
+} as const;
+
+export type CreateVideoClipTaskRequestDtoDurationRangeEnum = typeof CreateVideoClipTaskRequestDtoDurationRangeEnum[keyof typeof CreateVideoClipTaskRequestDtoDurationRangeEnum];
+export const CreateVideoClipTaskRequestDtoClipExtractModeEnum = {
+    Auto: 'auto',
+    Manual: 'manual',
+    ClipsMetadata: 'clips_metadata'
+} as const;
+
+export type CreateVideoClipTaskRequestDtoClipExtractModeEnum = typeof CreateVideoClipTaskRequestDtoClipExtractModeEnum[keyof typeof CreateVideoClipTaskRequestDtoClipExtractModeEnum];
+
+/**
+ * 
+ * @export
  * @interface CreateVideoResponseDto
  */
 export interface CreateVideoResponseDto {
@@ -41,6 +271,12 @@ export interface CreateVideoResponseDto {
      * @memberof CreateVideoResponseDto
      */
     'id': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateVideoResponseDto
+     */
+    'storageId': string;
 }
 
 
@@ -50,6 +286,12 @@ export interface CreateVideoResponseDto {
  * @interface CreateVideoTaskRequestDto
  */
 export interface CreateVideoTaskRequestDto {
+    /**
+     * Your own label for the brand, client or end customer this task is for, so you can split your usage by it with `GET /usage?groupBy=tag`. Up to 64 characters from `A-Z a-z 0-9 . _ : -`. It is returned on the task and does not change processing or price.
+     * @type {string}
+     * @memberof CreateVideoTaskRequestDto
+     */
+    'tag'?: string;
     /**
      * Template `id` gotten from Get Templates endpoint
      * @type {string}
@@ -75,11 +317,41 @@ export interface CreateVideoTaskRequestDto {
      */
     'language'?: string;
     /**
+     * Target language to translate the original transcript to.
+     * @type {string}
+     * @memberof CreateVideoTaskRequestDto
+     */
+    'translateTo'?: string;
+    /**
+     * Generate AI dubbing: replace the spoken audio with a translated, voice-cloned voiceover in the `translateTo` language. The captions are generated from the dubbed audio, so voice and subtitles stay in sync.  Requires `translateTo`. Only supported for the default `composited` output mode (not `greenScreen`/`transparent`), and cannot be combined with a supplied/copied transcript (`transcript`/`transcriptTaskId`).  Dubbing is billed as a per-minute add-on on top of the usual transcription/render cost.
+     * @type {boolean}
+     * @memberof CreateVideoTaskRequestDto
+     */
+    'dub'?: boolean;
+    /**
+     * Localise MAX: give the video a new voiceover in the `translateTo` language. ZapCap transcribes the original speech (or takes `localisation.script`), translates its meaning, speaks it with a stock voice timed to the original speech, and captions the new audio, so voice and subtitles match. The picture is unchanged; lips are not re-synced.  Requires `language` (the language spoken in the video, or of the script) and `translateTo`, one of: \'en\',\'es\',\'fr\',\'de\',\'it\',\'pt\',\'nl\',\'pl\',\'sv\',\'da\',\'fi\',\'cs\',\'sk\',\'bg\',\'hr\', \'ro\',\'el\',\'tr\',\'ru\',\'uk\',\'ar\',\'hi\',\'ta\',\'id\',\'ms\',\'tl\',\'ja\',\'ko\',\'zh\',\'sl\', \'hu\',\'et\',\'lt\',\'lv\',\'no\',\'vi\',\'he\',\'th\',\'ca\',\'sr\',\'bs\',\'mk\',\'sq\',\'af\',\'sw\', \'ka\',\'hy\',\'az\',\'kk\',\'fa\',\'ur\',\'bn\',\'te\',\'ml\',\'kn\',\'mr\',\'gu\',\'pa\',\'ne\',\'is\', \'cy\',\'gl\',\'eu\',\'be\',\'mt\'  Videos can be up to 5 minutes long (your plan\'s maximum video length also applies). For several languages, upload the video once and create one task per language. Cannot be combined with `dub`, `transcript`, `transcriptTaskId`, `referenceTranscript`, `autoCutSettings` or caption-only output (`greenScreen`/`transparent`).  Billed per minute of source video for each language, in place of the transcription charge; rendering is billed as usual.
+     * @type {LocalisationSettingsDto}
+     * @memberof CreateVideoTaskRequestDto
+     */
+    'localisation'?: LocalisationSettingsDto;
+    /**
      * Override render defaults. You are able to control various aspects of the subtitles using this property.
      * @type {RenderOptionsDto}
      * @memberof CreateVideoTaskRequestDto
      */
     'renderOptions'?: RenderOptionsDto;
+    /**
+     * Configure transcribe options
+     * @type {TranscribeSettingsDto}
+     * @memberof CreateVideoTaskRequestDto
+     */
+    'transcribeSettings'?: TranscribeSettingsDto;
+    /**
+     * Export settings.
+     * @type {ExportSettingsDto}
+     * @memberof CreateVideoTaskRequestDto
+     */
+    'exportSettings'?: ExportSettingsDto;
     /**
      * Configure notifications on task status change. Refer to the [docs](https://platform.zapcap.ai/docs/webhooks/) for a complete overview.
      * @type {NotificationDto}
@@ -92,6 +364,24 @@ export interface CreateVideoTaskRequestDto {
      * @memberof CreateVideoTaskRequestDto
      */
     'transcript'?: Array<UpdateWordEntryDto>;
+    /**
+     * Configure auto silence settings
+     * @type {AutoCutSettingsDto}
+     * @memberof CreateVideoTaskRequestDto
+     */
+    'autoCutSettings'?: AutoCutSettingsDto;
+    /**
+     * Reference transcript for spelling correction (phrase-level).  Use this when you have an SRT file but need word-level timestamps. The AI will transcribe the video to generate word timing, and use these phrases to correct word spellings via matching.  Timing bounds (start_time/end_time) improve matching confidence.  If you already have word-level timing, use the `transcript` field instead to bypass transcription entirely.
+     * @type {Array<ReferenceTranscriptEntryDto>}
+     * @memberof CreateVideoTaskRequestDto
+     */
+    'referenceTranscript'?: Array<ReferenceTranscriptEntryDto>;
+    /**
+     * A list of domain-specific words or phrases (e.g., brand names, product names, technical terms) to improve transcription accuracy.
+     * @type {Array<string>}
+     * @memberof CreateVideoTaskRequestDto
+     */
+    'dictionary'?: Array<string>;
 }
 /**
  * 
@@ -105,6 +395,135 @@ export interface CreateVideoTaskResponseDto {
      * @memberof CreateVideoTaskResponseDto
      */
     'taskId': string;
+}
+/**
+ * 
+ * @export
+ * @interface CreateVideoTranslationTaskDto
+ */
+export interface CreateVideoTranslationTaskDto {
+    /**
+     * Language the task\'s captions are translated into
+     * @type {string}
+     * @memberof CreateVideoTranslationTaskDto
+     */
+    'language': string;
+    /**
+     * `id` to use when querying this language\'s task in the Get Video Task endpoint
+     * @type {string}
+     * @memberof CreateVideoTranslationTaskDto
+     */
+    'taskId': string;
+}
+/**
+ * 
+ * @export
+ * @interface CreateVideoTranslationTasksRequestDto
+ */
+export interface CreateVideoTranslationTasksRequestDto {
+    /**
+     * Your own label for the brand, client or end customer this task is for, so you can split your usage by it with `GET /usage?groupBy=tag`. Up to 64 characters from `A-Z a-z 0-9 . _ : -`. It is returned on the task and does not change processing or price.
+     * @type {string}
+     * @memberof CreateVideoTranslationTasksRequestDto
+     */
+    'tag'?: string;
+    /**
+     * Languages to caption the video in, as ISO 639-1 codes from the same list as `language`. One task is created per language, each with its own task `id`, status, rendered video and webhook (if `notification` is set). Duplicates are ignored. At least 1 and at most 20 different languages.  Every language is billed exactly like a separate `POST /videos/{videoId}/task` with that `translateTo`. To transcribe only once, pass `transcriptTaskId` of a task whose transcript has finished (or supply `transcript`): every language then translates that transcript instead of transcribing the video again, so no transcription is charged for them. `transcriptTaskId` must be a task of the same video created without `translateTo` (a transcript that has not finished, or a dub or Localise MAX task, is rejected). Without either, each language transcribes the video itself. A language equal to `language` gets captions in that language, untranslated.
+     * @type {Array<string>}
+     * @memberof CreateVideoTranslationTasksRequestDto
+     */
+    'translateTo': Array<string>;
+    /**
+     * Template `id` gotten from Get Templates endpoint
+     * @type {string}
+     * @memberof CreateVideoTranslationTasksRequestDto
+     */
+    'templateId': string;
+    /**
+     * Optional flag to automatically approve the task upon creation. When set to true, the task is immediately marked as approved, allowing it to proceed to the next stage of processing without requiring manual approval. This is useful for workflows where immediate processing of the task is desired, bypassing the need for an explicit approval step.
+     * @type {boolean}
+     * @memberof CreateVideoTranslationTasksRequestDto
+     */
+    'autoApprove'?: boolean;
+    /**
+     * Providing this will copy the transcript from another task. This is useful for workflows where you want to use the same transcript for multiple rendering tasks. If the transcript\'s duration is longer than the video\'s duration, the transcript will be truncated. If the video\'s duration is longer, the video will not be truncated. It will simply be rendered without the subtitles beyond the provided transcript.
+     * @type {string}
+     * @memberof CreateVideoTranslationTasksRequestDto
+     */
+    'transcriptTaskId'?: string;
+    /**
+     * Language the subtitles should be in Valid languages: \'af\',\'am\',\'ar\',\'as\',\'az\',\'ba\',\'be\',\'bg\',\'bn\',\'bo\',\'br\',\'bs\',\'ca\',\'cs\',\'cy\',\'da\', \'de\',\'el\',\'en\',\'es\',\'et\',\'eu\',\'fa\',\'fi\',\'fo\',\'fr\',\'gl\',\'gu\',\'ha\',\'haw\',\'he\',\'hi\', \'hr\',\'ht\',\'hu\',\'hy\',\'id\',\'is\',\'it\',\'ja\',\'jw\',\'ka\',\'kk\',\'km\',\'kn\',\'ko\',\'la\',\'lb\', \'ln\',\'lo\',\'lt\',\'lv\',\'mg\',\'mi\',\'mk\',\'ml\',\'mn\',\'mr\',\'ms\',\'mt\',\'my\',\'ne\',\'nl\',\'nn\', \'no\',\'oc\',\'pa\',\'pl\',\'ps\',\'pt\',\'ro\',\'ru\',\'sa\',\'sd\',\'si\',\'sk\',\'sl\',\'sn\',\'so\',\'sq\', \'sr\',\'su\',\'sv\',\'sw\',\'ta\',\'te\',\'tg\',\'th\',\'tk\',\'tl\',\'tr\',\'tt\',\'uk\',\'ur\',\'uz\',\'vi\', \'yi\',\'yo\',\'zh\',\'yue\'
+     * @type {string}
+     * @memberof CreateVideoTranslationTasksRequestDto
+     */
+    'language'?: string;
+    /**
+     * Override render defaults. You are able to control various aspects of the subtitles using this property.
+     * @type {RenderOptionsDto}
+     * @memberof CreateVideoTranslationTasksRequestDto
+     */
+    'renderOptions'?: RenderOptionsDto;
+    /**
+     * Configure transcribe options
+     * @type {TranscribeSettingsDto}
+     * @memberof CreateVideoTranslationTasksRequestDto
+     */
+    'transcribeSettings'?: TranscribeSettingsDto;
+    /**
+     * Export settings.
+     * @type {ExportSettingsDto}
+     * @memberof CreateVideoTranslationTasksRequestDto
+     */
+    'exportSettings'?: ExportSettingsDto;
+    /**
+     * Configure notifications on task status change. Refer to the [docs](https://platform.zapcap.ai/docs/webhooks/) for a complete overview.
+     * @type {NotificationDto}
+     * @memberof CreateVideoTranslationTasksRequestDto
+     */
+    'notification'?: NotificationDto;
+    /**
+     * This supports a \"Bring your own Transcription\" model. When this is supplied, the ZapCap API will not transcribe your video and instead use the provided value.
+     * @type {Array<UpdateWordEntryDto>}
+     * @memberof CreateVideoTranslationTasksRequestDto
+     */
+    'transcript'?: Array<UpdateWordEntryDto>;
+    /**
+     * Configure auto silence settings
+     * @type {AutoCutSettingsDto}
+     * @memberof CreateVideoTranslationTasksRequestDto
+     */
+    'autoCutSettings'?: AutoCutSettingsDto;
+    /**
+     * Reference transcript for spelling correction (phrase-level).  Use this when you have an SRT file but need word-level timestamps. The AI will transcribe the video to generate word timing, and use these phrases to correct word spellings via matching.  Timing bounds (start_time/end_time) improve matching confidence.  If you already have word-level timing, use the `transcript` field instead to bypass transcription entirely.
+     * @type {Array<ReferenceTranscriptEntryDto>}
+     * @memberof CreateVideoTranslationTasksRequestDto
+     */
+    'referenceTranscript'?: Array<ReferenceTranscriptEntryDto>;
+    /**
+     * A list of domain-specific words or phrases (e.g., brand names, product names, technical terms) to improve transcription accuracy.
+     * @type {Array<string>}
+     * @memberof CreateVideoTranslationTasksRequestDto
+     */
+    'dictionary'?: Array<string>;
+}
+/**
+ * 
+ * @export
+ * @interface CreateVideoTranslationTasksResponseDto
+ */
+export interface CreateVideoTranslationTasksResponseDto {
+    /**
+     * One task per requested language, in request order (duplicates removed)
+     * @type {Array<CreateVideoTranslationTaskDto>}
+     * @memberof CreateVideoTranslationTasksResponseDto
+     */
+    'tasks': Array<CreateVideoTranslationTaskDto>;
+    /**
+     * Languages whose task could not be created because an error stopped the request part way; empty when every task was created. The tasks in `tasks` are queued and will be processed and billed, so retry only these.
+     * @type {Array<string>}
+     * @memberof CreateVideoTranslationTasksResponseDto
+     */
+    'notCreated': Array<string>;
 }
 /**
  * 
@@ -149,6 +568,892 @@ export interface CreateVideoUploadResponseDto {
      * @memberof CreateVideoUploadResponseDto
      */
     'urls': Array<string>;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateVideoUploadResponseDto
+     */
+    'storageId': string;
+}
+/**
+ * 
+ * @export
+ * @interface CustomBrollDto
+ */
+export interface CustomBrollDto {
+    /**
+     * Start time of the broll in seconds
+     * @type {number}
+     * @memberof CustomBrollDto
+     */
+    'startTime': number;
+    /**
+     * End time of the broll in seconds
+     * @type {number}
+     * @memberof CustomBrollDto
+     */
+    'endTime': number;
+    /**
+     * URL of the broll. It must be publicly accessible.
+     * @type {string}
+     * @memberof CustomBrollDto
+     */
+    'url': string;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskAutoCutSettingsDto
+ */
+export interface EditTaskAutoCutSettingsDto {
+    /**
+     * Shortest pause (seconds) that is cut, 0-1. A smaller value cuts more; 0 keeps every pause.
+     * @type {number}
+     * @memberof EditTaskAutoCutSettingsDto
+     */
+    'silenceRemoval'?: number;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskBrollDto
+ */
+export interface EditTaskBrollDto {
+    /**
+     * How much of the video gets automatic b-roll, 0-100 (0 = none).
+     * @type {number}
+     * @memberof EditTaskBrollDto
+     */
+    'brollPercent': number;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskChangesDto
+ */
+export interface EditTaskChangesDto {
+    /**
+     * A public template `id` from `GET /templates`. A template switch starts from the new template\'s look (the original\'s own style overrides are dropped), plus any `renderOptions` sent with it.
+     * @type {string}
+     * @memberof EditTaskChangesDto
+     */
+    'templateId'?: string;
+    /**
+     * Caption look (absolute values).
+     * @type {EditTaskRenderOptionsDto}
+     * @memberof EditTaskChangesDto
+     */
+    'renderOptions'?: EditTaskRenderOptionsDto;
+    /**
+     * Automatic b-roll amount.
+     * @type {EditTaskTranscribeSettingsDto}
+     * @memberof EditTaskChangesDto
+     */
+    'transcribeSettings'?: EditTaskTranscribeSettingsDto;
+    /**
+     * Silence cutting.
+     * @type {EditTaskAutoCutSettingsDto}
+     * @memberof EditTaskChangesDto
+     */
+    'autoCutSettings'?: EditTaskAutoCutSettingsDto;
+    /**
+     * Translate the captions into this language (ISO 639-1, same codes as `language` on `POST /videos/{videoId}/task`). Not for dubbed or Localise MAX tasks.
+     * @type {string}
+     * @memberof EditTaskChangesDto
+     */
+    'translateTo'?: string;
+    /**
+     * Output aspect ratio and framing.
+     * @type {EditTaskExportSettingsDto}
+     * @memberof EditTaskChangesDto
+     */
+    'exportSettings'?: EditTaskExportSettingsDto;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskCurrentAutoCutSettingsDto
+ */
+export interface EditTaskCurrentAutoCutSettingsDto {
+    /**
+     * 
+     * @type {object}
+     * @memberof EditTaskCurrentAutoCutSettingsDto
+     */
+    'silenceRemoval': object | null;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskCurrentBrollDto
+ */
+export interface EditTaskCurrentBrollDto {
+    /**
+     * 
+     * @type {object}
+     * @memberof EditTaskCurrentBrollDto
+     */
+    'brollPercent': object | null;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskCurrentDto
+ */
+export interface EditTaskCurrentDto {
+    /**
+     * 
+     * @type {object}
+     * @memberof EditTaskCurrentDto
+     */
+    'templateId': object | null;
+    /**
+     * 
+     * @type {object}
+     * @memberof EditTaskCurrentDto
+     */
+    'templateName': object | null;
+    /**
+     * Language of the captions (`translateTo` of the task, else `language`).
+     * @type {object}
+     * @memberof EditTaskCurrentDto
+     */
+    'language': object | null;
+    /**
+     * 
+     * @type {EditTaskCurrentRenderOptionsDto}
+     * @memberof EditTaskCurrentDto
+     */
+    'renderOptions': EditTaskCurrentRenderOptionsDto;
+    /**
+     * 
+     * @type {EditTaskCurrentTranscribeSettingsDto}
+     * @memberof EditTaskCurrentDto
+     */
+    'transcribeSettings': EditTaskCurrentTranscribeSettingsDto;
+    /**
+     * 
+     * @type {EditTaskCurrentAutoCutSettingsDto}
+     * @memberof EditTaskCurrentDto
+     */
+    'autoCutSettings': EditTaskCurrentAutoCutSettingsDto;
+    /**
+     * 
+     * @type {EditTaskCurrentExportSettingsDto}
+     * @memberof EditTaskCurrentDto
+     */
+    'exportSettings': EditTaskCurrentExportSettingsDto;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskCurrentExportSettingsDto
+ */
+export interface EditTaskCurrentExportSettingsDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof EditTaskCurrentExportSettingsDto
+     */
+    'aspectRatio': EditTaskCurrentExportSettingsDtoAspectRatioEnum | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof EditTaskCurrentExportSettingsDto
+     */
+    'fit': EditTaskCurrentExportSettingsDtoFitEnum | null;
+    /**
+     * 
+     * @type {object}
+     * @memberof EditTaskCurrentExportSettingsDto
+     */
+    'fitPosition': object | null;
+}
+
+export const EditTaskCurrentExportSettingsDtoAspectRatioEnum = {
+    Original: 'original',
+    _916: '9:16',
+    _45: '4:5',
+    _11: '1:1',
+    _169: '16:9'
+} as const;
+
+export type EditTaskCurrentExportSettingsDtoAspectRatioEnum = typeof EditTaskCurrentExportSettingsDtoAspectRatioEnum[keyof typeof EditTaskCurrentExportSettingsDtoAspectRatioEnum];
+export const EditTaskCurrentExportSettingsDtoFitEnum = {
+    Cover: 'cover',
+    Contain: 'contain'
+} as const;
+
+export type EditTaskCurrentExportSettingsDtoFitEnum = typeof EditTaskCurrentExportSettingsDtoFitEnum[keyof typeof EditTaskCurrentExportSettingsDtoFitEnum];
+
+/**
+ * 
+ * @export
+ * @interface EditTaskCurrentHighlightOptionsDto
+ */
+export interface EditTaskCurrentHighlightOptionsDto {
+    /**
+     * 
+     * @type {object}
+     * @memberof EditTaskCurrentHighlightOptionsDto
+     */
+    'randomColourOne': object | null;
+    /**
+     * 
+     * @type {object}
+     * @memberof EditTaskCurrentHighlightOptionsDto
+     */
+    'randomColourTwo': object | null;
+    /**
+     * 
+     * @type {object}
+     * @memberof EditTaskCurrentHighlightOptionsDto
+     */
+    'randomColourThree': object | null;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskCurrentRenderOptionsDto
+ */
+export interface EditTaskCurrentRenderOptionsDto {
+    /**
+     * 
+     * @type {EditTaskCurrentStyleOptionsDto}
+     * @memberof EditTaskCurrentRenderOptionsDto
+     */
+    'styleOptions': EditTaskCurrentStyleOptionsDto;
+    /**
+     * 
+     * @type {EditTaskCurrentSubsOptionsDto}
+     * @memberof EditTaskCurrentRenderOptionsDto
+     */
+    'subsOptions': EditTaskCurrentSubsOptionsDto;
+    /**
+     * 
+     * @type {EditTaskCurrentHighlightOptionsDto}
+     * @memberof EditTaskCurrentRenderOptionsDto
+     */
+    'highlightOptions': EditTaskCurrentHighlightOptionsDto;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskCurrentStyleOptionsDto
+ */
+export interface EditTaskCurrentStyleOptionsDto {
+    /**
+     * % from the top of the frame (smaller = higher).
+     * @type {object}
+     * @memberof EditTaskCurrentStyleOptionsDto
+     */
+    'top': object | null;
+    /**
+     * Font size.
+     * @type {object}
+     * @memberof EditTaskCurrentStyleOptionsDto
+     */
+    'fontSize': object | null;
+    /**
+     * Text colour.
+     * @type {object}
+     * @memberof EditTaskCurrentStyleOptionsDto
+     */
+    'fontColor': object | null;
+    /**
+     * 
+     * @type {object}
+     * @memberof EditTaskCurrentStyleOptionsDto
+     */
+    'fontUppercase': object | null;
+    /**
+     * 
+     * @type {object}
+     * @memberof EditTaskCurrentStyleOptionsDto
+     */
+    'strokeColor': object | null;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskCurrentSubsOptionsDto
+ */
+export interface EditTaskCurrentSubsOptionsDto {
+    /**
+     * 
+     * @type {object}
+     * @memberof EditTaskCurrentSubsOptionsDto
+     */
+    'emoji': object | null;
+    /**
+     * 
+     * @type {object}
+     * @memberof EditTaskCurrentSubsOptionsDto
+     */
+    'emojiAnimation': object | null;
+    /**
+     * 
+     * @type {object}
+     * @memberof EditTaskCurrentSubsOptionsDto
+     */
+    'emphasizeKeywords': object | null;
+    /**
+     * 
+     * @type {object}
+     * @memberof EditTaskCurrentSubsOptionsDto
+     */
+    'animation': object | null;
+    /**
+     * 
+     * @type {object}
+     * @memberof EditTaskCurrentSubsOptionsDto
+     */
+    'punctuation': object | null;
+    /**
+     * 
+     * @type {object}
+     * @memberof EditTaskCurrentSubsOptionsDto
+     */
+    'displayWords': object | null;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskCurrentTranscribeSettingsDto
+ */
+export interface EditTaskCurrentTranscribeSettingsDto {
+    /**
+     * 
+     * @type {EditTaskCurrentBrollDto}
+     * @memberof EditTaskCurrentTranscribeSettingsDto
+     */
+    'broll': EditTaskCurrentBrollDto;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskDiffEntryDto
+ */
+export interface EditTaskDiffEntryDto {
+    /**
+     * The value the original renders with now (null = not known).
+     * @type {object}
+     * @memberof EditTaskDiffEntryDto
+     */
+    'from': object | null;
+    /**
+     * The new value.
+     * @type {object}
+     * @memberof EditTaskDiffEntryDto
+     */
+    'to': object | null;
+    /**
+     * The changed setting, in request names.
+     * @type {string}
+     * @memberof EditTaskDiffEntryDto
+     */
+    'path': string;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskDryRunResponseDto
+ */
+export interface EditTaskDryRunResponseDto {
+    /**
+     * Always true: nothing was created or charged.
+     * @type {boolean}
+     * @memberof EditTaskDryRunResponseDto
+     */
+    'dryRun': boolean;
+    /**
+     * One plain line per change.
+     * @type {Array<string>}
+     * @memberof EditTaskDryRunResponseDto
+     */
+    'summary': Array<string>;
+    /**
+     * The changes the edit would make. Empty when nothing would change.
+     * @type {Array<EditTaskDiffEntryDto>}
+     * @memberof EditTaskDryRunResponseDto
+     */
+    'diff': Array<EditTaskDiffEntryDto>;
+    /**
+     * What was asked for that an edit cannot do (`message` only).
+     * @type {Array<string>}
+     * @memberof EditTaskDryRunResponseDto
+     */
+    'unsupported': Array<string>;
+    /**
+     * Parts of the request not applied, with the reason.
+     * @type {Array<EditTaskNotAppliedDto>}
+     * @memberof EditTaskDryRunResponseDto
+     */
+    'notApplied': Array<EditTaskNotAppliedDto>;
+    /**
+     * The original task\'s settings as it renders now.
+     * @type {EditTaskCurrentDto}
+     * @memberof EditTaskDryRunResponseDto
+     */
+    'current': EditTaskCurrentDto;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskExportSettingsDto
+ */
+export interface EditTaskExportSettingsDto {
+    /**
+     * Pans the crop in `cover` mode, 0-100 (50 = centred). Needs a non-`original` aspect ratio.
+     * @type {number}
+     * @memberof EditTaskExportSettingsDto
+     */
+    'fitPosition'?: number;
+    /**
+     * Output aspect ratio; `original` keeps the source\'s.
+     * @type {string}
+     * @memberof EditTaskExportSettingsDto
+     */
+    'aspectRatio'?: EditTaskExportSettingsDtoAspectRatioEnum;
+    /**
+     * How the video fills a new aspect ratio (`cover` crops, `contain` letterboxes). Needs a non-`original` aspect ratio.
+     * @type {string}
+     * @memberof EditTaskExportSettingsDto
+     */
+    'fit'?: EditTaskExportSettingsDtoFitEnum;
+}
+
+export const EditTaskExportSettingsDtoAspectRatioEnum = {
+    Original: 'original',
+    _916: '9:16',
+    _45: '4:5',
+    _11: '1:1',
+    _169: '16:9'
+} as const;
+
+export type EditTaskExportSettingsDtoAspectRatioEnum = typeof EditTaskExportSettingsDtoAspectRatioEnum[keyof typeof EditTaskExportSettingsDtoAspectRatioEnum];
+export const EditTaskExportSettingsDtoFitEnum = {
+    Cover: 'cover',
+    Contain: 'contain'
+} as const;
+
+export type EditTaskExportSettingsDtoFitEnum = typeof EditTaskExportSettingsDtoFitEnum[keyof typeof EditTaskExportSettingsDtoFitEnum];
+
+/**
+ * 
+ * @export
+ * @interface EditTaskNotAppliedDto
+ */
+export interface EditTaskNotAppliedDto {
+    /**
+     * The value the original renders with now (null = not known).
+     * @type {object}
+     * @memberof EditTaskNotAppliedDto
+     */
+    'from': object | null;
+    /**
+     * The new value.
+     * @type {object}
+     * @memberof EditTaskNotAppliedDto
+     */
+    'to': object | null;
+    /**
+     * The changed setting, in request names.
+     * @type {string}
+     * @memberof EditTaskNotAppliedDto
+     */
+    'path': string;
+    /**
+     * Why this part of the request was not applied.
+     * @type {string}
+     * @memberof EditTaskNotAppliedDto
+     */
+    'reason': string;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskRenderOptionsDto
+ */
+export interface EditTaskRenderOptionsDto {
+    /**
+     * Caption rows: emoji, animation, punctuation, words on screen.
+     * @type {SubsOptionsDto}
+     * @memberof EditTaskRenderOptionsDto
+     */
+    'subsOptions'?: SubsOptionsDto;
+    /**
+     * Caption position, size and colours.
+     * @type {EditTaskStyleOptionsDto}
+     * @memberof EditTaskRenderOptionsDto
+     */
+    'styleOptions'?: EditTaskStyleOptionsDto;
+    /**
+     * Colours of highlighted keywords.
+     * @type {HighlightOptionsDto}
+     * @memberof EditTaskRenderOptionsDto
+     */
+    'highlightOptions'?: HighlightOptionsDto;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskRequestBodyDto
+ */
+export interface EditTaskRequestBodyDto {
+    /**
+     * The change in plain words (1 to 1,000 characters), turned into settings by the API\'s model. Send exactly one of `message` or `changes`.
+     * @type {string}
+     * @memberof EditTaskRequestBodyDto
+     */
+    'message'?: string;
+    /**
+     * The change as exact settings; no model is called and there is no message limit. Send exactly one of `message` or `changes`. With `dryRun: true`, `changes: {}` only reads the task\'s `current` settings.
+     * @type {EditTaskChangesDto}
+     * @memberof EditTaskRequestBodyDto
+     */
+    'changes'?: EditTaskChangesDto;
+    /**
+     * Plan only: nothing is created or charged (200 instead of 201).
+     * @type {boolean}
+     * @memberof EditTaskRequestBodyDto
+     */
+    'dryRun'?: boolean;
+    /**
+     * Webhook for the NEW task (same format as `POST /videos/{videoId}/task`).
+     * @type {NotificationDto}
+     * @memberof EditTaskRequestBodyDto
+     */
+    'notification'?: NotificationDto;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskResponseDto
+ */
+export interface EditTaskResponseDto {
+    /**
+     * The NEW task (poll it with `GET /videos/{videoId}/task/{taskId}`).
+     * @type {string}
+     * @memberof EditTaskResponseDto
+     */
+    'taskId': string;
+    /**
+     * The task the edit was made from (unchanged).
+     * @type {string}
+     * @memberof EditTaskResponseDto
+     */
+    'editedFromTaskId': string;
+    /**
+     * One plain line per change.
+     * @type {Array<string>}
+     * @memberof EditTaskResponseDto
+     */
+    'summary': Array<string>;
+    /**
+     * The changes made.
+     * @type {Array<EditTaskDiffEntryDto>}
+     * @memberof EditTaskResponseDto
+     */
+    'diff': Array<EditTaskDiffEntryDto>;
+    /**
+     * What was asked for that an edit cannot do (`message` only).
+     * @type {Array<string>}
+     * @memberof EditTaskResponseDto
+     */
+    'unsupported': Array<string>;
+    /**
+     * Parts of the request not applied, with the reason.
+     * @type {Array<EditTaskNotAppliedDto>}
+     * @memberof EditTaskResponseDto
+     */
+    'notApplied': Array<EditTaskNotAppliedDto>;
+    /**
+     * The original task\'s settings as it rendered before this edit.
+     * @type {EditTaskCurrentDto}
+     * @memberof EditTaskResponseDto
+     */
+    'current': EditTaskCurrentDto;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskStyleOptionsDto
+ */
+export interface EditTaskStyleOptionsDto {
+    /**
+     * Caption position: % from the top of the frame, 0-80. A smaller value is higher on screen (to move captions up, send a smaller number than `current.renderOptions.styleOptions.top`).
+     * @type {number}
+     * @memberof EditTaskStyleOptionsDto
+     */
+    'top'?: number;
+    /**
+     * Font size, 8-70 (absolute; compare with `current.renderOptions.styleOptions.fontSize`).
+     * @type {number}
+     * @memberof EditTaskStyleOptionsDto
+     */
+    'fontSize'?: number;
+    /**
+     * Text colour, `#RRGGBB`.
+     * @type {string}
+     * @memberof EditTaskStyleOptionsDto
+     */
+    'fontColor'?: string;
+    /**
+     * Outline colour, `#RRGGBB`.
+     * @type {string}
+     * @memberof EditTaskStyleOptionsDto
+     */
+    'strokeColor'?: string;
+    /**
+     * Whether the captions are uppercased.
+     * @type {boolean}
+     * @memberof EditTaskStyleOptionsDto
+     */
+    'fontUppercase'?: boolean;
+}
+/**
+ * 
+ * @export
+ * @interface EditTaskTranscribeSettingsDto
+ */
+export interface EditTaskTranscribeSettingsDto {
+    /**
+     * Automatic b-roll. Unchanged b-roll is reused, not made again.
+     * @type {EditTaskBrollDto}
+     * @memberof EditTaskTranscribeSettingsDto
+     */
+    'broll': EditTaskBrollDto;
+}
+/**
+ * 
+ * @export
+ * @interface ExportSettingsDto
+ */
+export interface ExportSettingsDto {
+    /**
+     * FPS the video is exported with. Default is 30. Common values: 23.976, 24, 25, 29.97, 30, 50, 59.94, 60
+     * @type {number}
+     * @memberof ExportSettingsDto
+     */
+    'fps'?: number;
+    /**
+     * Quality of the export. Default is standard. \"standard\": 1080p \"quadHD\": 2k \"ultraHD\": 4k  Ignored when `outputMode` is `transparent` and explicit `width`/`height` are provided.
+     * @type {string}
+     * @memberof ExportSettingsDto
+     */
+    'quality'?: ExportSettingsDtoQualityEnum;
+    /**
+     * Speed of the export. Default is standard. In general the next speed level should see 2x increase in export speed.
+     * @type {string}
+     * @memberof ExportSettingsDto
+     */
+    'speed'?: ExportSettingsDtoSpeedEnum;
+    /**
+     * When enabled, exports the video with a green screen background. This allows for easy compositing in video editing software. Note: This is an experimental flag — kept for backwards compatibility. Prefer `outputMode: \"greenScreen\"` going forward. @default false
+     * @type {boolean}
+     * @memberof ExportSettingsDto
+     */
+    'greenScreen'?: boolean;
+    /**
+     * Output mode controls how captions are composited. - `composited` (default): captions burned onto the source video. Output is .mp4. - `greenScreen`: captions on a #04F404 green canvas (chroma-key in NLE). Output is .mp4. - `transparent`: captions on a fully transparent canvas (alpha channel) for   NLE plugin overlays — no source video required. Output container depends   on `outputCodec`.  When `transparent`, `width` and `height` are required.
+     * @type {string}
+     * @memberof ExportSettingsDto
+     */
+    'outputMode'?: ExportSettingsDtoOutputModeEnum;
+    /**
+     * Codec for transparent-mode renders. Only valid when `outputMode` is `transparent`. - `prores4444` (default): ProRes 4444 in `.mov`. Editor-standard, drops   into every NLE natively. Larger files (~5GB / 60s 1080p). - `vp9`: VP9 with alpha in `.webm`. Smaller files; weaker NLE-native   support but plays in browsers.
+     * @type {string}
+     * @memberof ExportSettingsDto
+     */
+    'outputCodec'?: ExportSettingsDtoOutputCodecEnum;
+    /**
+     * Output width in pixels. Required when `outputMode` is `transparent`. Otherwise defaults to the source video\'s resolution per `quality`. Cannot be combined with `aspectRatio`.
+     * @type {number}
+     * @memberof ExportSettingsDto
+     */
+    'width'?: number;
+    /**
+     * Output height in pixels. Required when `outputMode` is `transparent`. Otherwise defaults to the source video\'s resolution per `quality`. Cannot be combined with `aspectRatio`.
+     * @type {number}
+     * @memberof ExportSettingsDto
+     */
+    'height'?: number;
+    /**
+     * Aspect ratio of the exported video. Default is `original`, which keeps the source video\'s aspect ratio. When set to a preset ratio (`9:16`, `4:5`, `1:1`, `16:9`), the output dimensions are derived from the source video and the video is never upscaled. `quality` acts only as a cap: larger sources are downscaled to the requested resolution tier, while smaller sources keep their source-derived dimensions.  Cannot be combined with explicit `width`/`height`, and is not supported when `outputMode` is `transparent`.
+     * @type {string}
+     * @memberof ExportSettingsDto
+     */
+    'aspectRatio'?: ExportSettingsDtoAspectRatioEnum;
+    /**
+     * How the source video is fitted into the target aspect ratio. Default is cover. - `cover`: the video fills the frame and the overflow is cropped. Use   `fitPosition` to pan the visible area. - `contain`: the full video is letterboxed over a blurred copy of itself.  Only valid when `aspectRatio` is set to a preset ratio (not `original`).
+     * @type {string}
+     * @memberof ExportSettingsDto
+     */
+    'fit'?: ExportSettingsDtoFitEnum;
+    /**
+     * Pans the video along the cropped axis in `cover` mode, as a percentage between 0 and 100. Default is 50 (centered). Ignored when `fit` is `contain`.  Only valid when `aspectRatio` is set to a preset ratio (not `original`).
+     * @type {number}
+     * @memberof ExportSettingsDto
+     */
+    'fitPosition'?: number;
+    /**
+     * When `true`, the render carries the ZapCap watermark. It can only add a watermark: `false` or leaving it out never removes the free-trial watermark. Default is false. @default false
+     * @type {boolean}
+     * @memberof ExportSettingsDto
+     */
+    'watermark'?: boolean;
+}
+
+export const ExportSettingsDtoQualityEnum = {
+    Standard: 'standard',
+    QuadHd: 'quadHD',
+    UltraHd: 'ultraHD'
+} as const;
+
+export type ExportSettingsDtoQualityEnum = typeof ExportSettingsDtoQualityEnum[keyof typeof ExportSettingsDtoQualityEnum];
+export const ExportSettingsDtoSpeedEnum = {
+    Standard: 'standard',
+    Fast: 'fast',
+    UltraFast: 'ultraFast'
+} as const;
+
+export type ExportSettingsDtoSpeedEnum = typeof ExportSettingsDtoSpeedEnum[keyof typeof ExportSettingsDtoSpeedEnum];
+export const ExportSettingsDtoOutputModeEnum = {
+    Composited: 'composited',
+    GreenScreen: 'greenScreen',
+    Transparent: 'transparent'
+} as const;
+
+export type ExportSettingsDtoOutputModeEnum = typeof ExportSettingsDtoOutputModeEnum[keyof typeof ExportSettingsDtoOutputModeEnum];
+export const ExportSettingsDtoOutputCodecEnum = {
+    Prores4444: 'prores4444',
+    Vp9: 'vp9'
+} as const;
+
+export type ExportSettingsDtoOutputCodecEnum = typeof ExportSettingsDtoOutputCodecEnum[keyof typeof ExportSettingsDtoOutputCodecEnum];
+export const ExportSettingsDtoAspectRatioEnum = {
+    Original: 'original',
+    _916: '9:16',
+    _45: '4:5',
+    _11: '1:1',
+    _169: '16:9'
+} as const;
+
+export type ExportSettingsDtoAspectRatioEnum = typeof ExportSettingsDtoAspectRatioEnum[keyof typeof ExportSettingsDtoAspectRatioEnum];
+export const ExportSettingsDtoFitEnum = {
+    Cover: 'cover',
+    Contain: 'contain'
+} as const;
+
+export type ExportSettingsDtoFitEnum = typeof ExportSettingsDtoFitEnum[keyof typeof ExportSettingsDtoFitEnum];
+
+/**
+ * 
+ * @export
+ * @interface GetFontResponseDto
+ */
+export interface GetFontResponseDto {
+    /**
+     * Id of the font
+     * @type {string}
+     * @memberof GetFontResponseDto
+     */
+    'id': string;
+    /**
+     * Filename of the uploaded font
+     * @type {string}
+     * @memberof GetFontResponseDto
+     */
+    'filename': string;
+    /**
+     * Font family name extracted from the font
+     * @type {string}
+     * @memberof GetFontResponseDto
+     */
+    'fontFamily': string;
+    /**
+     * Font style (weight/style combination)
+     * @type {string}
+     * @memberof GetFontResponseDto
+     */
+    'fontStyle': string;
+    /**
+     * When the font was uploaded
+     * @type {string}
+     * @memberof GetFontResponseDto
+     */
+    'createdAt': string;
+    /**
+     * Presigned download URL (valid for 1 hour)
+     * @type {string}
+     * @memberof GetFontResponseDto
+     */
+    'downloadUrl'?: string;
+}
+/**
+ * 
+ * @export
+ * @interface GetVideoClipTaskResponseDto
+ */
+export interface GetVideoClipTaskResponseDto {
+    /**
+     * 
+     * @type {VideoClipTaskStatusEnum}
+     * @memberof GetVideoClipTaskResponseDto
+     */
+    'status': VideoClipTaskStatusEnum;
+    /**
+     * 
+     * @type {string}
+     * @memberof GetVideoClipTaskResponseDto
+     */
+    'id': string;
+    /**
+     * Array of clips. In `clips_metadata` mode, best first; with `render` each clip carries `render`: its caption task (`taskId`, `videoId`), `status`, `layout` (`crop` or `split`) and, once `completed`, `downloadUrl`.
+     * @type {object}
+     * @memberof GetVideoClipTaskResponseDto
+     */
+    'clips': object;
+    /**
+     * 
+     * @type {GetVideoClipTaskResponseDtoStorageIds}
+     * @memberof GetVideoClipTaskResponseDto
+     */
+    'storageIds': GetVideoClipTaskResponseDtoStorageIds;
+    /**
+     * Error description
+     * @type {string}
+     * @memberof GetVideoClipTaskResponseDto
+     */
+    'error'?: string;
+}
+
+
+/**
+ * 
+ * @export
+ * @interface GetVideoClipTaskResponseDtoStorageIds
+ */
+export interface GetVideoClipTaskResponseDtoStorageIds {
+    /**
+     * 
+     * @type {string}
+     * @memberof GetVideoClipTaskResponseDtoStorageIds
+     */
+    'metadata'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof GetVideoClipTaskResponseDtoStorageIds
+     */
+    'transcript'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof GetVideoClipTaskResponseDtoStorageIds
+     */
+    'original'?: string;
 }
 /**
  * 
@@ -175,11 +1480,23 @@ export interface GetVideoTaskResponseDto {
      */
     'transcript': string | null;
     /**
+     * Broll clips
+     * @type {Array<BrollOption>}
+     * @memberof GetVideoTaskResponseDto
+     */
+    'brolls': Array<BrollOption> | null;
+    /**
      * Url to download the final file. Link is valid for 1 hour
      * @type {string}
      * @memberof GetVideoTaskResponseDto
      */
     'downloadUrl': string | null;
+    /**
+     * 
+     * @type {GetVideoTaskResponseDtoStorageIds}
+     * @memberof GetVideoTaskResponseDto
+     */
+    'storageIds': GetVideoTaskResponseDtoStorageIds;
     /**
      * Whether the transcript has been approved.
      * @type {boolean}
@@ -187,7 +1504,19 @@ export interface GetVideoTaskResponseDto {
      */
     'transcriptApproved'?: boolean;
     /**
-     * Why the task failed
+     * The `tag` the task was created with, or null.
+     * @type {string}
+     * @memberof GetVideoTaskResponseDto
+     */
+    'tag'?: string | null;
+    /**
+     * 
+     * @type {GetVideoTaskResponseDtoVideo}
+     * @memberof GetVideoTaskResponseDto
+     */
+    'video': GetVideoTaskResponseDtoVideo;
+    /**
+     * Error description
      * @type {string}
      * @memberof GetVideoTaskResponseDto
      */
@@ -195,6 +1524,62 @@ export interface GetVideoTaskResponseDto {
 }
 
 
+/**
+ * 
+ * @export
+ * @interface GetVideoTaskResponseDtoStorageIds
+ */
+export interface GetVideoTaskResponseDtoStorageIds {
+    /**
+     * 
+     * @type {string}
+     * @memberof GetVideoTaskResponseDtoStorageIds
+     */
+    'original': string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof GetVideoTaskResponseDtoStorageIds
+     */
+    'dubbed': string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof GetVideoTaskResponseDtoStorageIds
+     */
+    'transcript': string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof GetVideoTaskResponseDtoStorageIds
+     */
+    'render': string | null;
+}
+/**
+ * 
+ * @export
+ * @interface GetVideoTaskResponseDtoVideo
+ */
+export interface GetVideoTaskResponseDtoVideo {
+    /**
+     * 
+     * @type {number}
+     * @memberof GetVideoTaskResponseDtoVideo
+     */
+    'duration': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GetVideoTaskResponseDtoVideo
+     */
+    'width': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GetVideoTaskResponseDtoVideo
+     */
+    'height': number;
+}
 /**
  * 
  * @export
@@ -220,6 +1605,33 @@ export interface HighlightOptionsDto {
      */
     'randomColourThree'?: string;
 }
+/**
+ * 
+ * @export
+ * @interface LocalisationSettingsDto
+ */
+export interface LocalisationSettingsDto {
+    /**
+     * The stock voice that speaks the voiceover: `JBFqnCBsd6RMkjVDRZzb` (George, male) or `EXAVITQu4vr4xnSDxMaL` (Sarah, female).
+     * @type {string}
+     * @memberof LocalisationSettingsDto
+     */
+    'voiceId': LocalisationSettingsDtoVoiceIdEnum;
+    /**
+     * Text to voice over the video instead of its original speech, translated into `translateTo` unless that is the video\'s own `language`. The original audio stays underneath, so this suits videos with music rather than speech. Speaking it must take no longer than 1.6 times the video\'s length at a natural pace (about 150 words a minute). A longer script fails the request (or, for a video not yet processed, the task) before any work starts.
+     * @type {string}
+     * @memberof LocalisationSettingsDto
+     */
+    'script'?: string;
+}
+
+export const LocalisationSettingsDtoVoiceIdEnum = {
+    JbFqnCBsd6RMkjVdrZzb: 'JBFqnCBsd6RMkjVDRZzb',
+    Exavitqu4vr4xnSdxMaL: 'EXAVITQu4vr4xnSDxMaL'
+} as const;
+
+export type LocalisationSettingsDtoVoiceIdEnum = typeof LocalisationSettingsDtoVoiceIdEnum[keyof typeof LocalisationSettingsDtoVoiceIdEnum];
+
 /**
  * 
  * @export
@@ -254,11 +1666,38 @@ export type NotificationDtoTypeEnum = typeof NotificationDtoTypeEnum[keyof typeo
 export const NotificationDtoNotificationsForEnum = {
     Transcript: 'transcript',
     Render: 'render',
-    RenderProgress: 'renderProgress'
+    RenderProgress: 'renderProgress',
+    Tool: 'tool',
+    Clip: 'clip'
 } as const;
 
 export type NotificationDtoNotificationsForEnum = typeof NotificationDtoNotificationsForEnum[keyof typeof NotificationDtoNotificationsForEnum];
 
+/**
+ * 
+ * @export
+ * @interface ReferenceTranscriptEntryDto
+ */
+export interface ReferenceTranscriptEntryDto {
+    /**
+     * The phrase text (one SRT cue)
+     * @type {string}
+     * @memberof ReferenceTranscriptEntryDto
+     */
+    'text': string;
+    /**
+     * Start time in seconds (used for matching confidence)
+     * @type {number}
+     * @memberof ReferenceTranscriptEntryDto
+     */
+    'start_time': number;
+    /**
+     * End time in seconds (used for matching confidence)
+     * @type {number}
+     * @memberof ReferenceTranscriptEntryDto
+     */
+    'end_time': number;
+}
 /**
  * 
  * @export
@@ -303,6 +1742,12 @@ export interface StyleOptionsDto {
      */
     'fontUppercase'?: boolean;
     /**
+     * Font shadow of subtitles. s - small m - medium l - large
+     * @type {string}
+     * @memberof StyleOptionsDto
+     */
+    'fontShadow'?: StyleOptionsDtoFontShadowEnum;
+    /**
      * Font size of subtitles.
      * @type {number}
      * @memberof StyleOptionsDto
@@ -320,7 +1765,43 @@ export interface StyleOptionsDto {
      * @memberof StyleOptionsDto
      */
     'fontColor'?: string;
+    /**
+     * Font stroke of subtitles. s - small m - medium l - large
+     * @type {string}
+     * @memberof StyleOptionsDto
+     */
+    'stroke'?: StyleOptionsDtoStrokeEnum;
+    /**
+     * Color of the stroke.
+     * @type {string}
+     * @memberof StyleOptionsDto
+     */
+    'strokeColor'?: string;
+    /**
+     * ID of a font previously uploaded via POST /fonts. Takes precedence over any template default font when the task is rendered.
+     * @type {string}
+     * @memberof StyleOptionsDto
+     */
+    'fontId'?: string;
 }
+
+export const StyleOptionsDtoFontShadowEnum = {
+    None: 'none',
+    S: 's',
+    M: 'm',
+    L: 'l'
+} as const;
+
+export type StyleOptionsDtoFontShadowEnum = typeof StyleOptionsDtoFontShadowEnum[keyof typeof StyleOptionsDtoFontShadowEnum];
+export const StyleOptionsDtoStrokeEnum = {
+    None: 'none',
+    S: 's',
+    M: 'm',
+    L: 'l'
+} as const;
+
+export type StyleOptionsDtoStrokeEnum = typeof StyleOptionsDtoStrokeEnum[keyof typeof StyleOptionsDtoStrokeEnum];
+
 /**
  * 
  * @export
@@ -357,6 +1838,12 @@ export interface SubsOptionsDto {
      * @memberof SubsOptionsDto
      */
     'punctuation'?: boolean;
+    /**
+     * Number of words to display. Note, this is a guidance, numbers shown won\'t strictly equal the provided value For horizontal videos, the limit is 6-12, and for the rest the limit is 1-6
+     * @type {number}
+     * @memberof SubsOptionsDto
+     */
+    'displayWords'?: number;
 }
 /**
  * 
@@ -401,13 +1888,26 @@ export interface TemplateDtoPreviews {
      * @type {string}
      * @memberof TemplateDtoPreviews
      */
-    'previewMp4'?: string;
+    'previewMp4': string;
     /**
      * 
      * @type {string}
      * @memberof TemplateDtoPreviews
      */
-    'previewGif'?: string;
+    'previewGif': string;
+}
+/**
+ * 
+ * @export
+ * @interface TranscribeSettingsDto
+ */
+export interface TranscribeSettingsDto {
+    /**
+     * Configure brolls
+     * @type {BrollOptionsDto}
+     * @memberof TranscribeSettingsDto
+     */
+    'broll'?: BrollOptionsDto;
 }
 /**
  * 
@@ -451,6 +1951,30 @@ export interface UpdateWordEntryDto {
      * @memberof UpdateWordEntryDto
      */
     'important'?: boolean;
+    /**
+     * Font family for rendering this specific word
+     * @type {string}
+     * @memberof UpdateWordEntryDto
+     */
+    'fontFamily'?: string;
+    /**
+     * Font weight for rendering this specific word
+     * @type {number}
+     * @memberof UpdateWordEntryDto
+     */
+    'fontWeight'?: number;
+    /**
+     * Font file key for rendering this specific word
+     * @type {string}
+     * @memberof UpdateWordEntryDto
+     */
+    'fontFileKey'?: string;
+    /**
+     * Font ID to use for rendering this specific word. Must be a valid font ID owned by the user. This will be resolved to font properties and not stored.
+     * @type {string}
+     * @memberof UpdateWordEntryDto
+     */
+    'fontId'?: string;
 }
 /**
  * 
@@ -465,6 +1989,110 @@ export interface UploadPartsDto {
      */
     'contentLength': number;
 }
+/**
+ * 
+ * @export
+ * @interface UsageReportResponseDto
+ */
+export interface UsageReportResponseDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof UsageReportResponseDto
+     */
+    'from': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UsageReportResponseDto
+     */
+    'to': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UsageReportResponseDto
+     */
+    'currency': string;
+    /**
+     * True when there were more than 1000 tags in the window: only the 1000 with the highest amount are returned, so the rows then do not add up to your total. Call without `groupBy` for the full total, which is never cut, or ask for a shorter window to see the rest.
+     * @type {boolean}
+     * @memberof UsageReportResponseDto
+     */
+    'truncated': boolean;
+    /**
+     * One row per tag with `groupBy=tag` (at most 1000), otherwise one total row.
+     * @type {Array<UsageReportRowDto>}
+     * @memberof UsageReportResponseDto
+     */
+    'data': Array<UsageReportRowDto>;
+}
+/**
+ * 
+ * @export
+ * @interface UsageReportRowDto
+ */
+export interface UsageReportRowDto {
+    /**
+     * The task `tag` this row covers; null for untagged tasks. Only present with `groupBy=tag`.
+     * @type {string}
+     * @memberof UsageReportRowDto
+     */
+    'tag'?: string | null;
+    /**
+     * Video tasks created in the window that have at least one charge.
+     * @type {number}
+     * @memberof UsageReportRowDto
+     */
+    'taskCount': number;
+    /**
+     * Seconds billed for transcription, summed over every charge that was not refunded (a task charged twice, e.g. after a retry, counts twice).
+     * @type {number}
+     * @memberof UsageReportRowDto
+     */
+    'transcribeSeconds': number;
+    /**
+     * Seconds billed for rendering, summed over every charge that was not refunded (a task charged twice, e.g. after a retry, counts twice).
+     * @type {number}
+     * @memberof UsageReportRowDto
+     */
+    'renderSeconds': number;
+    /**
+     * Net US dollars charged to your API balance for these tasks, whenever the charge was booked: transcription, rendering, dubbing, Localise MAX and storage of the task\'s outputs, after refunds. Not included: storage of the uploaded original video (charged per video, not per task), clip tasks and tool tasks. A task that reuses another task\'s transcript (`transcriptTaskId`) has no transcription charge: it is on the source task, under the source task\'s own tag, so tag the source task too.
+     * @type {string}
+     * @memberof UsageReportRowDto
+     */
+    'amount': string;
+}
+/**
+ * 
+ * @export
+ * @interface UserBillingResponseDto
+ */
+export interface UserBillingResponseDto {
+    /**
+     * Available balance in USD
+     * @type {string}
+     * @memberof UserBillingResponseDto
+     */
+    'balance': string;
+}
+/**
+ * 
+ * @export
+ * @enum {string}
+ */
+
+export const VideoClipTaskStatusEnum = {
+    Pending: 'pending',
+    Completed: 'completed',
+    Failed: 'failed',
+    Clipping: 'clipping',
+    Clipped: 'clipped'
+} as const;
+
+export type VideoClipTaskStatusEnum = typeof VideoClipTaskStatusEnum[keyof typeof VideoClipTaskStatusEnum];
+
+
 /**
  * 
  * @export
@@ -560,16 +2188,709 @@ export interface WordEntryDto {
      * @memberof WordEntryDto
      */
     'important'?: boolean;
+    /**
+     * Font family for rendering this specific word
+     * @type {string}
+     * @memberof WordEntryDto
+     */
+    'fontFamily'?: string;
+    /**
+     * Font weight for rendering this specific word
+     * @type {number}
+     * @memberof WordEntryDto
+     */
+    'fontWeight'?: number;
+    /**
+     * Font file key for rendering this specific word
+     * @type {string}
+     * @memberof WordEntryDto
+     */
+    'fontFileKey'?: string;
 }
 
 /**
- * DefaultApi - axios parameter creator
+ * BillingApi - axios parameter creator
  * @export
  */
-export const DefaultApiAxiosParamCreator = function (configuration?: Configuration) {
+export const BillingApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * Returns the authenticated account\'s remaining API credit balance in USD as a string.
+         * @summary Get remaining account balance
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getUserBilling: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/user-billing`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication API_KEY required
+            await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * BillingApi - functional programming interface
+ * @export
+ */
+export const BillingApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = BillingApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * Returns the authenticated account\'s remaining API credit balance in USD as a string.
+         * @summary Get remaining account balance
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getUserBilling(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserBillingResponseDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getUserBilling(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['BillingApi.getUserBilling']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * BillingApi - factory interface
+ * @export
+ */
+export const BillingApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = BillingApiFp(configuration)
+    return {
+        /**
+         * Returns the authenticated account\'s remaining API credit balance in USD as a string.
+         * @summary Get remaining account balance
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getUserBilling(options?: any): AxiosPromise<UserBillingResponseDto> {
+            return localVarFp.getUserBilling(options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * BillingApi - object-oriented interface
+ * @export
+ * @class BillingApi
+ * @extends {BaseAPI}
+ */
+export class BillingApi extends BaseAPI {
+    /**
+     * Returns the authenticated account\'s remaining API credit balance in USD as a string.
+     * @summary Get remaining account balance
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof BillingApi
+     */
+    public getUserBilling(options?: RawAxiosRequestConfig) {
+        return BillingApiFp(this.configuration).getUserBilling(options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * FontsApi - axios parameter creator
+ * @export
+ */
+export const FontsApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * Delete a font previously uploaded by the authenticated user.
+         * @summary Delete a font
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteFont: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('deleteFont', 'id', id)
+            const localVarPath = `/fonts/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication API_KEY required
+            await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Get details for a specific font uploaded by the user, including metadata needed for rendering.
+         * @summary Get font details
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getFont: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getFont', 'id', id)
+            const localVarPath = `/fonts/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication API_KEY required
+            await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Retrieve a paginated list of fonts uploaded by the authenticated user.
+         * @summary Get list of user fonts
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listFonts: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/fonts`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication API_KEY required
+            await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Upload a custom font for use in video rendering. Supported formats: .ttf, .otf, .woff, .woff2. Max size 50MB.
+         * @summary Upload a font file
+         * @param {File} file Font file to upload. Supported formats: .ttf, .otf, .woff, .woff2
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        uploadFont: async (file: File, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'file' is not null or undefined
+            assertParamExists('uploadFont', 'file', file)
+            const localVarPath = `/fonts`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+            const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
+
+            // authentication API_KEY required
+            await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
+
+
+            if (file !== undefined) { 
+                localVarFormParams.append('file', file as any);
+            }
+    
+    
+            localVarHeaderParameter['Content-Type'] = 'multipart/form-data';
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = localVarFormParams;
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * FontsApi - functional programming interface
+ * @export
+ */
+export const FontsApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = FontsApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * Delete a font previously uploaded by the authenticated user.
+         * @summary Delete a font
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deleteFont(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteFont(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FontsApi.deleteFont']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Get details for a specific font uploaded by the user, including metadata needed for rendering.
+         * @summary Get font details
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getFont(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetFontResponseDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getFont(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FontsApi.getFont']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Retrieve a paginated list of fonts uploaded by the authenticated user.
+         * @summary Get list of user fonts
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async listFonts(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listFonts(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FontsApi.listFonts']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Upload a custom font for use in video rendering. Supported formats: .ttf, .otf, .woff, .woff2. Max size 50MB.
+         * @summary Upload a font file
+         * @param {File} file Font file to upload. Supported formats: .ttf, .otf, .woff, .woff2
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async uploadFont(file: File, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CreateFontResponseDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.uploadFont(file, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FontsApi.uploadFont']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * FontsApi - factory interface
+ * @export
+ */
+export const FontsApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = FontsApiFp(configuration)
+    return {
+        /**
+         * Delete a font previously uploaded by the authenticated user.
+         * @summary Delete a font
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteFont(id: string, options?: any): AxiosPromise<void> {
+            return localVarFp.deleteFont(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Get details for a specific font uploaded by the user, including metadata needed for rendering.
+         * @summary Get font details
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getFont(id: string, options?: any): AxiosPromise<GetFontResponseDto> {
+            return localVarFp.getFont(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Retrieve a paginated list of fonts uploaded by the authenticated user.
+         * @summary Get list of user fonts
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listFonts(options?: any): AxiosPromise<void> {
+            return localVarFp.listFonts(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Upload a custom font for use in video rendering. Supported formats: .ttf, .otf, .woff, .woff2. Max size 50MB.
+         * @summary Upload a font file
+         * @param {File} file Font file to upload. Supported formats: .ttf, .otf, .woff, .woff2
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        uploadFont(file: File, options?: any): AxiosPromise<CreateFontResponseDto> {
+            return localVarFp.uploadFont(file, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * FontsApi - object-oriented interface
+ * @export
+ * @class FontsApi
+ * @extends {BaseAPI}
+ */
+export class FontsApi extends BaseAPI {
+    /**
+     * Delete a font previously uploaded by the authenticated user.
+     * @summary Delete a font
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof FontsApi
+     */
+    public deleteFont(id: string, options?: RawAxiosRequestConfig) {
+        return FontsApiFp(this.configuration).deleteFont(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get details for a specific font uploaded by the user, including metadata needed for rendering.
+     * @summary Get font details
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof FontsApi
+     */
+    public getFont(id: string, options?: RawAxiosRequestConfig) {
+        return FontsApiFp(this.configuration).getFont(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Retrieve a paginated list of fonts uploaded by the authenticated user.
+     * @summary Get list of user fonts
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof FontsApi
+     */
+    public listFonts(options?: RawAxiosRequestConfig) {
+        return FontsApiFp(this.configuration).listFonts(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Upload a custom font for use in video rendering. Supported formats: .ttf, .otf, .woff, .woff2. Max size 50MB.
+     * @summary Upload a font file
+     * @param {File} file Font file to upload. Supported formats: .ttf, .otf, .woff, .woff2
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof FontsApi
+     */
+    public uploadFont(file: File, options?: RawAxiosRequestConfig) {
+        return FontsApiFp(this.configuration).uploadFont(file, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * TemplatesApi - axios parameter creator
+ * @export
+ */
+export const TemplatesApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * Retrieve the list of available templates including id, name, allowlisted categories, and preview URLs. Use the selected template id in the Create Task endpoint.
+         * @summary Get list of all templates
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getTemplates: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/templates`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication API_KEY required
+            await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * TemplatesApi - functional programming interface
+ * @export
+ */
+export const TemplatesApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = TemplatesApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * Retrieve the list of available templates including id, name, allowlisted categories, and preview URLs. Use the selected template id in the Create Task endpoint.
+         * @summary Get list of all templates
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getTemplates(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<TemplateDto>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getTemplates(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['TemplatesApi.getTemplates']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * TemplatesApi - factory interface
+ * @export
+ */
+export const TemplatesApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = TemplatesApiFp(configuration)
+    return {
+        /**
+         * Retrieve the list of available templates including id, name, allowlisted categories, and preview URLs. Use the selected template id in the Create Task endpoint.
+         * @summary Get list of all templates
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getTemplates(options?: any): AxiosPromise<Array<TemplateDto>> {
+            return localVarFp.getTemplates(options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * TemplatesApi - object-oriented interface
+ * @export
+ * @class TemplatesApi
+ * @extends {BaseAPI}
+ */
+export class TemplatesApi extends BaseAPI {
+    /**
+     * Retrieve the list of available templates including id, name, allowlisted categories, and preview URLs. Use the selected template id in the Create Task endpoint.
+     * @summary Get list of all templates
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof TemplatesApi
+     */
+    public getTemplates(options?: RawAxiosRequestConfig) {
+        return TemplatesApiFp(this.configuration).getTemplates(options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * UsageApi - axios parameter creator
+ * @export
+ */
+export const UsageApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * Returns task count, billed transcription and render seconds and the net amount charged (US dollars, after refunds) for video tasks created between `from` (inclusive) and `to` (exclusive), at most 31 days apart. Every charge for those tasks counts, whenever it was booked. Not included: storage of the uploaded original video (charged per video), clip tasks and tool tasks. A task that reuses another task\'s transcript (`transcriptTaskId`) shows no transcription: it is charged to the source task, under that task\'s tag, so tag the source task too. With `groupBy=tag` there is one row per task `tag` (case-sensitive), untagged tasks as `tag: null`, at most 1000 rows by amount (`truncated` is true when there were more, and the rows then do not add up to the total: call without `groupBy` for the full total). A report that takes longer than 15 seconds returns 503: use a shorter window. If too many usage reports are running at that moment, it returns 429: retry after a few seconds. Only your own account is included.
+         * @summary Get usage by tag
+         * @param {string} [from] Tasks created from this moment on (inclusive): a date (&#x60;2026-12-01&#x60;, read as UTC) or an ISO 8601 date-time with an offset. Defaults to 30 days before &#x60;to&#x60;.
+         * @param {string} [to] Tasks created before this moment (exclusive), same format as &#x60;from&#x60;. Defaults to now, or to 30 days after &#x60;from&#x60; if that is earlier. At most 31 days after &#x60;from&#x60;.
+         * @param {GetUsageGroupByEnum} [groupBy] &#x60;tag&#x60; returns one row per task &#x60;tag&#x60; (untagged tasks as &#x60;tag: null&#x60;). Leave it out for a single total row.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getUsage: async (from?: string, to?: string, groupBy?: GetUsageGroupByEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/usage`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication API_KEY required
+            await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
+
+            if (from !== undefined) {
+                localVarQueryParameter['from'] = (from as any instanceof Date) ?
+                    (from as any).toISOString() :
+                    from;
+            }
+
+            if (to !== undefined) {
+                localVarQueryParameter['to'] = (to as any instanceof Date) ?
+                    (to as any).toISOString() :
+                    to;
+            }
+
+            if (groupBy !== undefined) {
+                localVarQueryParameter['groupBy'] = groupBy;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * UsageApi - functional programming interface
+ * @export
+ */
+export const UsageApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = UsageApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * Returns task count, billed transcription and render seconds and the net amount charged (US dollars, after refunds) for video tasks created between `from` (inclusive) and `to` (exclusive), at most 31 days apart. Every charge for those tasks counts, whenever it was booked. Not included: storage of the uploaded original video (charged per video), clip tasks and tool tasks. A task that reuses another task\'s transcript (`transcriptTaskId`) shows no transcription: it is charged to the source task, under that task\'s tag, so tag the source task too. With `groupBy=tag` there is one row per task `tag` (case-sensitive), untagged tasks as `tag: null`, at most 1000 rows by amount (`truncated` is true when there were more, and the rows then do not add up to the total: call without `groupBy` for the full total). A report that takes longer than 15 seconds returns 503: use a shorter window. If too many usage reports are running at that moment, it returns 429: retry after a few seconds. Only your own account is included.
+         * @summary Get usage by tag
+         * @param {string} [from] Tasks created from this moment on (inclusive): a date (&#x60;2026-12-01&#x60;, read as UTC) or an ISO 8601 date-time with an offset. Defaults to 30 days before &#x60;to&#x60;.
+         * @param {string} [to] Tasks created before this moment (exclusive), same format as &#x60;from&#x60;. Defaults to now, or to 30 days after &#x60;from&#x60; if that is earlier. At most 31 days after &#x60;from&#x60;.
+         * @param {GetUsageGroupByEnum} [groupBy] &#x60;tag&#x60; returns one row per task &#x60;tag&#x60; (untagged tasks as &#x60;tag: null&#x60;). Leave it out for a single total row.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getUsage(from?: string, to?: string, groupBy?: GetUsageGroupByEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UsageReportResponseDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getUsage(from, to, groupBy, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UsageApi.getUsage']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * UsageApi - factory interface
+ * @export
+ */
+export const UsageApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = UsageApiFp(configuration)
+    return {
+        /**
+         * Returns task count, billed transcription and render seconds and the net amount charged (US dollars, after refunds) for video tasks created between `from` (inclusive) and `to` (exclusive), at most 31 days apart. Every charge for those tasks counts, whenever it was booked. Not included: storage of the uploaded original video (charged per video), clip tasks and tool tasks. A task that reuses another task\'s transcript (`transcriptTaskId`) shows no transcription: it is charged to the source task, under that task\'s tag, so tag the source task too. With `groupBy=tag` there is one row per task `tag` (case-sensitive), untagged tasks as `tag: null`, at most 1000 rows by amount (`truncated` is true when there were more, and the rows then do not add up to the total: call without `groupBy` for the full total). A report that takes longer than 15 seconds returns 503: use a shorter window. If too many usage reports are running at that moment, it returns 429: retry after a few seconds. Only your own account is included.
+         * @summary Get usage by tag
+         * @param {string} [from] Tasks created from this moment on (inclusive): a date (&#x60;2026-12-01&#x60;, read as UTC) or an ISO 8601 date-time with an offset. Defaults to 30 days before &#x60;to&#x60;.
+         * @param {string} [to] Tasks created before this moment (exclusive), same format as &#x60;from&#x60;. Defaults to now, or to 30 days after &#x60;from&#x60; if that is earlier. At most 31 days after &#x60;from&#x60;.
+         * @param {GetUsageGroupByEnum} [groupBy] &#x60;tag&#x60; returns one row per task &#x60;tag&#x60; (untagged tasks as &#x60;tag: null&#x60;). Leave it out for a single total row.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getUsage(from?: string, to?: string, groupBy?: GetUsageGroupByEnum, options?: any): AxiosPromise<UsageReportResponseDto> {
+            return localVarFp.getUsage(from, to, groupBy, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * UsageApi - object-oriented interface
+ * @export
+ * @class UsageApi
+ * @extends {BaseAPI}
+ */
+export class UsageApi extends BaseAPI {
+    /**
+     * Returns task count, billed transcription and render seconds and the net amount charged (US dollars, after refunds) for video tasks created between `from` (inclusive) and `to` (exclusive), at most 31 days apart. Every charge for those tasks counts, whenever it was booked. Not included: storage of the uploaded original video (charged per video), clip tasks and tool tasks. A task that reuses another task\'s transcript (`transcriptTaskId`) shows no transcription: it is charged to the source task, under that task\'s tag, so tag the source task too. With `groupBy=tag` there is one row per task `tag` (case-sensitive), untagged tasks as `tag: null`, at most 1000 rows by amount (`truncated` is true when there were more, and the rows then do not add up to the total: call without `groupBy` for the full total). A report that takes longer than 15 seconds returns 503: use a shorter window. If too many usage reports are running at that moment, it returns 429: retry after a few seconds. Only your own account is included.
+     * @summary Get usage by tag
+     * @param {string} [from] Tasks created from this moment on (inclusive): a date (&#x60;2026-12-01&#x60;, read as UTC) or an ISO 8601 date-time with an offset. Defaults to 30 days before &#x60;to&#x60;.
+     * @param {string} [to] Tasks created before this moment (exclusive), same format as &#x60;from&#x60;. Defaults to now, or to 30 days after &#x60;from&#x60; if that is earlier. At most 31 days after &#x60;from&#x60;.
+     * @param {GetUsageGroupByEnum} [groupBy] &#x60;tag&#x60; returns one row per task &#x60;tag&#x60; (untagged tasks as &#x60;tag: null&#x60;). Leave it out for a single total row.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof UsageApi
+     */
+    public getUsage(from?: string, to?: string, groupBy?: GetUsageGroupByEnum, options?: RawAxiosRequestConfig) {
+        return UsageApiFp(this.configuration).getUsage(from, to, groupBy, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+/**
+ * @export
+ */
+export const GetUsageGroupByEnum = {
+    Tag: 'tag'
+} as const;
+export type GetUsageGroupByEnum = typeof GetUsageGroupByEnum[keyof typeof GetUsageGroupByEnum];
+
+
+/**
+ * VideosApi - axios parameter creator
+ * @export
+ */
+export const VideosApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * Approve the transcript for the specified task. Returns no content when successful.
+         * @summary Approve video task transcript
          * @param {string} videoId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -609,7 +2930,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 
+         * Complete a multipart upload session and create a video from the uploaded parts.
+         * @summary Complete multipart video upload
          * @param {object} body 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -647,13 +2969,63 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 
+         * Create a clip generation task for a video. The task runs asynchronously and can be polled via the clip task status endpoint.
+         * @summary Create a video clip task
          * @param {string} videoId 
-         * @param {CreateVideoTaskRequestDto} createVideoTaskRequestDto 
+         * @param {CreateVideoClipTaskRequestDto} createVideoClipTaskRequestDto 
+         * @param {CreateClipTaskTtlEnum} [ttl] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createTask: async (videoId: string, createVideoTaskRequestDto: CreateVideoTaskRequestDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        createClipTask: async (videoId: string, createVideoClipTaskRequestDto: CreateVideoClipTaskRequestDto, ttl?: CreateClipTaskTtlEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'videoId' is not null or undefined
+            assertParamExists('createClipTask', 'videoId', videoId)
+            // verify required parameter 'createVideoClipTaskRequestDto' is not null or undefined
+            assertParamExists('createClipTask', 'createVideoClipTaskRequestDto', createVideoClipTaskRequestDto)
+            const localVarPath = `/videos/{videoId}/clipTask`
+                .replace(`{${"videoId"}}`, encodeURIComponent(String(videoId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication API_KEY required
+            await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
+
+            if (ttl !== undefined) {
+                localVarQueryParameter['ttl'] = ttl;
+            }
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createVideoClipTaskRequestDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Create a processing task for a video. The task runs asynchronously and can be polled via the task status endpoint. Webhooks are also supported for video tasks.
+         * @summary Create a video processing task
+         * @param {string} videoId 
+         * @param {CreateVideoTaskRequestDto} createVideoTaskRequestDto 
+         * @param {CreateTaskTtlEnum} [ttl] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createTask: async (videoId: string, createVideoTaskRequestDto: CreateVideoTaskRequestDto, ttl?: CreateTaskTtlEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'videoId' is not null or undefined
             assertParamExists('createTask', 'videoId', videoId)
             // verify required parameter 'createVideoTaskRequestDto' is not null or undefined
@@ -674,6 +3046,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             // authentication API_KEY required
             await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
 
+            if (ttl !== undefined) {
+                localVarQueryParameter['ttl'] = ttl;
+            }
+
 
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
@@ -689,12 +3065,62 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 
-         * @param {CreateVideoUploadRequestDto} createVideoUploadRequestDto 
+         * Creates one captioning task per language in `translateTo` (1 to 20 languages, duplicates ignored) for the same video, and returns a task `id` per language. Each task renders its own captioned video and sends its own webhook when `notification` is set. Each language is billed like a separate single-language task. To transcribe once, pass the `transcriptTaskId` of a task of the same video, created without `translateTo`, whose transcript has finished: every language then translates that transcript instead of transcribing again (a transcript that has not finished, or one from a dubbed or Localise MAX task, is rejected). A language equal to `language` gets captions in that language, untranslated. Without `autoApprove: true`, each task waits for its own approve-transcript call before it renders. If an error stops the request part way, the response is still 201: `tasks` lists the tasks created (they will be processed and billed) and `notCreated` lists the languages to retry. Dubbing and Localise MAX are not supported here; use the single task endpoint per language for those.
+         * @summary Create translated caption tasks for several languages
+         * @param {string} videoId 
+         * @param {CreateVideoTranslationTasksRequestDto} createVideoTranslationTasksRequestDto 
+         * @param {CreateTranslationTasksTtlEnum} [ttl] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createUpload: async (createVideoUploadRequestDto: CreateVideoUploadRequestDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        createTranslationTasks: async (videoId: string, createVideoTranslationTasksRequestDto: CreateVideoTranslationTasksRequestDto, ttl?: CreateTranslationTasksTtlEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'videoId' is not null or undefined
+            assertParamExists('createTranslationTasks', 'videoId', videoId)
+            // verify required parameter 'createVideoTranslationTasksRequestDto' is not null or undefined
+            assertParamExists('createTranslationTasks', 'createVideoTranslationTasksRequestDto', createVideoTranslationTasksRequestDto)
+            const localVarPath = `/videos/{videoId}/tasks/translations`
+                .replace(`{${"videoId"}}`, encodeURIComponent(String(videoId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication API_KEY required
+            await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
+
+            if (ttl !== undefined) {
+                localVarQueryParameter['ttl'] = ttl;
+            }
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createVideoTranslationTasksRequestDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Start a multipart upload session. Each chunk must be >= 5MB except the last one.
+         * @summary Initiate multipart video upload
+         * @param {CreateVideoUploadRequestDto} createVideoUploadRequestDto 
+         * @param {CreateUploadTtlEnum} [ttl] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createUpload: async (createVideoUploadRequestDto: CreateVideoUploadRequestDto, ttl?: CreateUploadTtlEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'createVideoUploadRequestDto' is not null or undefined
             assertParamExists('createUpload', 'createVideoUploadRequestDto', createVideoUploadRequestDto)
             const localVarPath = `/videos/upload`;
@@ -712,6 +3138,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             // authentication API_KEY required
             await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
 
+            if (ttl !== undefined) {
+                localVarQueryParameter['ttl'] = ttl;
+            }
+
 
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
@@ -727,12 +3157,25 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 
+         * Change an existing task whose transcript is ready. Send exactly one of `message` or `changes` (both or neither gives 400). The change creates a NEW task from the same transcript; the original task is not changed. **`message`**: 1 to 1,000 characters in plain words, for example \"move the captions higher and make them yellow\"; the API\'s model turns it into settings. Up to 30 messages an hour per account (dry runs count). Removing filler words and changing words are not supported. **`changes`**: the exact settings, for callers (such as an AI assistant) that choose them themselves; no model is called and there is no message limit. It takes `templateId` (a public template from `GET /templates`), `renderOptions` (`styleOptions`: `top`, `fontSize`, `fontColor`, `fontUppercase`, `strokeColor`; `subsOptions`; `highlightOptions`), `transcribeSettings.broll.brollPercent`, `autoCutSettings.silenceRemoval`, `translateTo` and `exportSettings` (`aspectRatio`, `fit`, `fitPosition`), with the same names and limits as `POST /videos/{videoId}/task`; any other key gives 400. Sizes and positions are absolute values, not steps: `top` 0-80 is the % from the top of the frame (smaller = higher on screen) and `fontSize` 8-70. A value the task already has is ignored. **Reading the current settings**: every successful response has `current`, the original task\'s settings as it renders now (template look for this video\'s shape with the task\'s own overrides, in the same names as `changes`); send `{\"changes\": {}, \"dryRun\": true}` to read it without changing anything (200 with an empty `diff`). **Response**: the new `taskId`, `editedFromTaskId`, a plain `summary`, the `diff` of changed settings (`from` = the value the task renders with now), `unsupported` (things asked for that cannot be done, `message` only), `notApplied` and `current`. With `dryRun: true` nothing is created or charged and the planned `diff` is returned with status 200 (for `message`, a later real call asks the model again, so its plan can differ slightly). Without `dryRun`, a change that changes nothing gives 400. A call can take up to about a minute and every call without `dryRun` creates and charges a new task, so do not retry on a timeout: the first call may already have created the task. **Billing** is the same in both modes: the new task is charged exactly like creating the same task with `transcriptTaskId` yourself (one render, no new transcription). Unchanged b-roll is reused. The new task gets its own copy of the transcript (and of reused b-roll), stored with its own `ttl`, so `PUT /videos/{videoId}/task/{id}/transcript` on it does not change the original. Optional `notification` sets a webhook for the new task (same format as `POST /videos/{videoId}/task`); the webhook of the original is not copied. The new task gets the `ttl` of the original unless you send `ttl`. An original task or video past its `ttl`, or whose transcript is no longer stored, gives 410. A task whose transcript or translation is not finished, or whose translation failed, gives 400; so does a task saved from the web editor, and a language change on a dubbed or Localise MAX task.
+         * @summary Edit a task in plain words or with exact settings
+         * @param {string} videoId 
+         * @param {string} taskId 
+         * @param {EditTaskRequestBodyDto} editTaskRequestBodyDto 
+         * @param {EditTaskTtlEnum} [ttl] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getTemplates: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/templates`;
+        editTask: async (videoId: string, taskId: string, editTaskRequestBodyDto: EditTaskRequestBodyDto, ttl?: EditTaskTtlEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'videoId' is not null or undefined
+            assertParamExists('editTask', 'videoId', videoId)
+            // verify required parameter 'taskId' is not null or undefined
+            assertParamExists('editTask', 'taskId', taskId)
+            // verify required parameter 'editTaskRequestBodyDto' is not null or undefined
+            assertParamExists('editTask', 'editTaskRequestBodyDto', editTaskRequestBodyDto)
+            const localVarPath = `/videos/{videoId}/tasks/{taskId}/edit`
+                .replace(`{${"videoId"}}`, encodeURIComponent(String(videoId)))
+                .replace(`{${"taskId"}}`, encodeURIComponent(String(taskId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -740,18 +3183,25 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
                 baseOptions = configuration.baseOptions;
             }
 
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
             // authentication API_KEY required
             await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
 
+            if (ttl !== undefined) {
+                localVarQueryParameter['ttl'] = ttl;
+            }
+
 
     
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(editTaskRequestBodyDto, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -759,7 +3209,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 
+         * Get the transcript for a task as an array of word entries.
+         * @summary Get video task transcript
          * @param {string} videoId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -799,7 +3250,49 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 
+         * Get the status and results (clips) of a video clip task.
+         * @summary Get video clip task status and results
+         * @param {string} videoId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getVideoClipTask: async (videoId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'videoId' is not null or undefined
+            assertParamExists('getVideoClipTask', 'videoId', videoId)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getVideoClipTask', 'id', id)
+            const localVarPath = `/videos/{videoId}/clipTask/{id}`
+                .replace(`{${"videoId"}}`, encodeURIComponent(String(videoId)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication API_KEY required
+            await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Get the status and results of a video task, including transcript, download URL, and error details if failed.
+         * @summary Get video task status and results
          * @param {string} videoId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -839,7 +3332,47 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 
+         * Get a paginated list of videos with metadata and associated task IDs.
+         * @summary Get list of all videos
+         * @param {string} body List all videos
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listVideos: async (body: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'body' is not null or undefined
+            assertParamExists('listVideos', 'body', body)
+            const localVarPath = `/videos`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication API_KEY required
+            await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(body, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Update the transcript word entries for a task and return the updated transcript.
+         * @summary Update video task transcript
          * @param {string} videoId 
          * @param {string} id 
          * @param {Array<UpdateWordEntryDto>} updateWordEntryDto Array of updated word entries
@@ -885,12 +3418,14 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 
+         * Upload a video via multipart/form-data. Mimetypes allowed: `video/mp4`, `video/quicktime`.
+         * @summary Upload a video
          * @param {File} file 
+         * @param {UploadVideoTtlEnum} [ttl] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadVideo: async (file: File, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        uploadVideo: async (file: File, ttl?: UploadVideoTtlEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'file' is not null or undefined
             assertParamExists('uploadVideo', 'file', file)
             const localVarPath = `/videos`;
@@ -908,6 +3443,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             // authentication API_KEY required
             await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
+
+            if (ttl !== undefined) {
+                localVarQueryParameter['ttl'] = ttl;
+            }
 
 
             if (file !== undefined) { 
@@ -928,12 +3467,14 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 
+         * Upload a video by URL. Mimetypes allowed: `video/mp4`, `video/quicktime`
+         * @summary Upload a video by URL
          * @param {VideoUploadByUrlRequestDto} videoUploadByUrlRequestDto URL of the video to upload. Mimetypes allowed: &#x60;video/mp4&#x60;, &#x60;video/quicktime&#x60;
+         * @param {UploadVideoByUrlTtlEnum} [ttl] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadVideoByUrl: async (videoUploadByUrlRequestDto: VideoUploadByUrlRequestDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        uploadVideoByUrl: async (videoUploadByUrlRequestDto: VideoUploadByUrlRequestDto, ttl?: UploadVideoByUrlTtlEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'videoUploadByUrlRequestDto' is not null or undefined
             assertParamExists('uploadVideoByUrl', 'videoUploadByUrlRequestDto', videoUploadByUrlRequestDto)
             const localVarPath = `/videos/url`;
@@ -950,6 +3491,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             // authentication API_KEY required
             await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
+
+            if (ttl !== undefined) {
+                localVarQueryParameter['ttl'] = ttl;
+            }
 
 
     
@@ -969,14 +3514,15 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 };
 
 /**
- * DefaultApi - functional programming interface
+ * VideosApi - functional programming interface
  * @export
  */
-export const DefaultApiFp = function(configuration?: Configuration) {
-    const localVarAxiosParamCreator = DefaultApiAxiosParamCreator(configuration)
+export const VideosApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = VideosApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * Approve the transcript for the specified task. Returns no content when successful.
+         * @summary Approve video task transcript
          * @param {string} videoId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -985,11 +3531,12 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         async approveTranscript(videoId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.approveTranscript(videoId, id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['DefaultApi.approveTranscript']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['VideosApi.approveTranscript']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * Complete a multipart upload session and create a video from the uploaded parts.
+         * @summary Complete multipart video upload
          * @param {object} body 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -997,47 +3544,87 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         async completeUpload(body: object, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.completeUpload(body, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['DefaultApi.completeUpload']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['VideosApi.completeUpload']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * Create a clip generation task for a video. The task runs asynchronously and can be polled via the clip task status endpoint.
+         * @summary Create a video clip task
+         * @param {string} videoId 
+         * @param {CreateVideoClipTaskRequestDto} createVideoClipTaskRequestDto 
+         * @param {CreateClipTaskTtlEnum} [ttl] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createClipTask(videoId: string, createVideoClipTaskRequestDto: CreateVideoClipTaskRequestDto, ttl?: CreateClipTaskTtlEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CreateVideoTaskResponseDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createClipTask(videoId, createVideoClipTaskRequestDto, ttl, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['VideosApi.createClipTask']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Create a processing task for a video. The task runs asynchronously and can be polled via the task status endpoint. Webhooks are also supported for video tasks.
+         * @summary Create a video processing task
          * @param {string} videoId 
          * @param {CreateVideoTaskRequestDto} createVideoTaskRequestDto 
+         * @param {CreateTaskTtlEnum} [ttl] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async createTask(videoId: string, createVideoTaskRequestDto: CreateVideoTaskRequestDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CreateVideoTaskResponseDto>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.createTask(videoId, createVideoTaskRequestDto, options);
+        async createTask(videoId: string, createVideoTaskRequestDto: CreateVideoTaskRequestDto, ttl?: CreateTaskTtlEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CreateVideoTaskResponseDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createTask(videoId, createVideoTaskRequestDto, ttl, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['DefaultApi.createTask']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['VideosApi.createTask']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * Creates one captioning task per language in `translateTo` (1 to 20 languages, duplicates ignored) for the same video, and returns a task `id` per language. Each task renders its own captioned video and sends its own webhook when `notification` is set. Each language is billed like a separate single-language task. To transcribe once, pass the `transcriptTaskId` of a task of the same video, created without `translateTo`, whose transcript has finished: every language then translates that transcript instead of transcribing again (a transcript that has not finished, or one from a dubbed or Localise MAX task, is rejected). A language equal to `language` gets captions in that language, untranslated. Without `autoApprove: true`, each task waits for its own approve-transcript call before it renders. If an error stops the request part way, the response is still 201: `tasks` lists the tasks created (they will be processed and billed) and `notCreated` lists the languages to retry. Dubbing and Localise MAX are not supported here; use the single task endpoint per language for those.
+         * @summary Create translated caption tasks for several languages
+         * @param {string} videoId 
+         * @param {CreateVideoTranslationTasksRequestDto} createVideoTranslationTasksRequestDto 
+         * @param {CreateTranslationTasksTtlEnum} [ttl] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createTranslationTasks(videoId: string, createVideoTranslationTasksRequestDto: CreateVideoTranslationTasksRequestDto, ttl?: CreateTranslationTasksTtlEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CreateVideoTranslationTasksResponseDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createTranslationTasks(videoId, createVideoTranslationTasksRequestDto, ttl, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['VideosApi.createTranslationTasks']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Start a multipart upload session. Each chunk must be >= 5MB except the last one.
+         * @summary Initiate multipart video upload
          * @param {CreateVideoUploadRequestDto} createVideoUploadRequestDto 
+         * @param {CreateUploadTtlEnum} [ttl] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async createUpload(createVideoUploadRequestDto: CreateVideoUploadRequestDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CreateVideoUploadResponseDto>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.createUpload(createVideoUploadRequestDto, options);
+        async createUpload(createVideoUploadRequestDto: CreateVideoUploadRequestDto, ttl?: CreateUploadTtlEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CreateVideoUploadResponseDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createUpload(createVideoUploadRequestDto, ttl, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['DefaultApi.createUpload']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['VideosApi.createUpload']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * Change an existing task whose transcript is ready. Send exactly one of `message` or `changes` (both or neither gives 400). The change creates a NEW task from the same transcript; the original task is not changed. **`message`**: 1 to 1,000 characters in plain words, for example \"move the captions higher and make them yellow\"; the API\'s model turns it into settings. Up to 30 messages an hour per account (dry runs count). Removing filler words and changing words are not supported. **`changes`**: the exact settings, for callers (such as an AI assistant) that choose them themselves; no model is called and there is no message limit. It takes `templateId` (a public template from `GET /templates`), `renderOptions` (`styleOptions`: `top`, `fontSize`, `fontColor`, `fontUppercase`, `strokeColor`; `subsOptions`; `highlightOptions`), `transcribeSettings.broll.brollPercent`, `autoCutSettings.silenceRemoval`, `translateTo` and `exportSettings` (`aspectRatio`, `fit`, `fitPosition`), with the same names and limits as `POST /videos/{videoId}/task`; any other key gives 400. Sizes and positions are absolute values, not steps: `top` 0-80 is the % from the top of the frame (smaller = higher on screen) and `fontSize` 8-70. A value the task already has is ignored. **Reading the current settings**: every successful response has `current`, the original task\'s settings as it renders now (template look for this video\'s shape with the task\'s own overrides, in the same names as `changes`); send `{\"changes\": {}, \"dryRun\": true}` to read it without changing anything (200 with an empty `diff`). **Response**: the new `taskId`, `editedFromTaskId`, a plain `summary`, the `diff` of changed settings (`from` = the value the task renders with now), `unsupported` (things asked for that cannot be done, `message` only), `notApplied` and `current`. With `dryRun: true` nothing is created or charged and the planned `diff` is returned with status 200 (for `message`, a later real call asks the model again, so its plan can differ slightly). Without `dryRun`, a change that changes nothing gives 400. A call can take up to about a minute and every call without `dryRun` creates and charges a new task, so do not retry on a timeout: the first call may already have created the task. **Billing** is the same in both modes: the new task is charged exactly like creating the same task with `transcriptTaskId` yourself (one render, no new transcription). Unchanged b-roll is reused. The new task gets its own copy of the transcript (and of reused b-roll), stored with its own `ttl`, so `PUT /videos/{videoId}/task/{id}/transcript` on it does not change the original. Optional `notification` sets a webhook for the new task (same format as `POST /videos/{videoId}/task`); the webhook of the original is not copied. The new task gets the `ttl` of the original unless you send `ttl`. An original task or video past its `ttl`, or whose transcript is no longer stored, gives 410. A task whose transcript or translation is not finished, or whose translation failed, gives 400; so does a task saved from the web editor, and a language change on a dubbed or Localise MAX task.
+         * @summary Edit a task in plain words or with exact settings
+         * @param {string} videoId 
+         * @param {string} taskId 
+         * @param {EditTaskRequestBodyDto} editTaskRequestBodyDto 
+         * @param {EditTaskTtlEnum} [ttl] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getTemplates(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<TemplateDto>>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getTemplates(options);
+        async editTask(videoId: string, taskId: string, editTaskRequestBodyDto: EditTaskRequestBodyDto, ttl?: EditTaskTtlEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EditTaskDryRunResponseDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.editTask(videoId, taskId, editTaskRequestBodyDto, ttl, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['DefaultApi.getTemplates']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['VideosApi.editTask']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * Get the transcript for a task as an array of word entries.
+         * @summary Get video task transcript
          * @param {string} videoId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -1046,11 +3633,26 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         async getTranscript(videoId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<WordEntryDto>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getTranscript(videoId, id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['DefaultApi.getTranscript']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['VideosApi.getTranscript']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * Get the status and results (clips) of a video clip task.
+         * @summary Get video clip task status and results
+         * @param {string} videoId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getVideoClipTask(videoId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetVideoClipTaskResponseDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getVideoClipTask(videoId, id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['VideosApi.getVideoClipTask']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Get the status and results of a video task, including transcript, download URL, and error details if failed.
+         * @summary Get video task status and results
          * @param {string} videoId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -1059,11 +3661,25 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         async getVideoTask(videoId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetVideoTaskResponseDto>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getVideoTask(videoId, id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['DefaultApi.getVideoTask']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['VideosApi.getVideoTask']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * Get a paginated list of videos with metadata and associated task IDs.
+         * @summary Get list of all videos
+         * @param {string} body List all videos
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async listVideos(body: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listVideos(body, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['VideosApi.listVideos']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Update the transcript word entries for a task and return the updated transcript.
+         * @summary Update video task transcript
          * @param {string} videoId 
          * @param {string} id 
          * @param {Array<UpdateWordEntryDto>} updateWordEntryDto Array of updated word entries
@@ -1073,45 +3689,50 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         async updateTranscript(videoId: string, id: string, updateWordEntryDto: Array<UpdateWordEntryDto>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<WordEntryDto>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.updateTranscript(videoId, id, updateWordEntryDto, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['DefaultApi.updateTranscript']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['VideosApi.updateTranscript']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * Upload a video via multipart/form-data. Mimetypes allowed: `video/mp4`, `video/quicktime`.
+         * @summary Upload a video
          * @param {File} file 
+         * @param {UploadVideoTtlEnum} [ttl] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async uploadVideo(file: File, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CreateVideoResponseDto>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.uploadVideo(file, options);
+        async uploadVideo(file: File, ttl?: UploadVideoTtlEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CreateVideoResponseDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.uploadVideo(file, ttl, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['DefaultApi.uploadVideo']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['VideosApi.uploadVideo']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * Upload a video by URL. Mimetypes allowed: `video/mp4`, `video/quicktime`
+         * @summary Upload a video by URL
          * @param {VideoUploadByUrlRequestDto} videoUploadByUrlRequestDto URL of the video to upload. Mimetypes allowed: &#x60;video/mp4&#x60;, &#x60;video/quicktime&#x60;
+         * @param {UploadVideoByUrlTtlEnum} [ttl] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async uploadVideoByUrl(videoUploadByUrlRequestDto: VideoUploadByUrlRequestDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CreateVideoResponseDto>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.uploadVideoByUrl(videoUploadByUrlRequestDto, options);
+        async uploadVideoByUrl(videoUploadByUrlRequestDto: VideoUploadByUrlRequestDto, ttl?: UploadVideoByUrlTtlEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CreateVideoResponseDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.uploadVideoByUrl(videoUploadByUrlRequestDto, ttl, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['DefaultApi.uploadVideoByUrl']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['VideosApi.uploadVideoByUrl']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
- * DefaultApi - factory interface
+ * VideosApi - factory interface
  * @export
  */
-export const DefaultApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
-    const localVarFp = DefaultApiFp(configuration)
+export const VideosApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = VideosApiFp(configuration)
     return {
         /**
-         * 
+         * Approve the transcript for the specified task. Returns no content when successful.
+         * @summary Approve video task transcript
          * @param {string} videoId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -1121,7 +3742,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.approveTranscript(videoId, id, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * Complete a multipart upload session and create a video from the uploaded parts.
+         * @summary Complete multipart video upload
          * @param {object} body 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1130,34 +3752,68 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.completeUpload(body, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * Create a clip generation task for a video. The task runs asynchronously and can be polled via the clip task status endpoint.
+         * @summary Create a video clip task
+         * @param {string} videoId 
+         * @param {CreateVideoClipTaskRequestDto} createVideoClipTaskRequestDto 
+         * @param {CreateClipTaskTtlEnum} [ttl] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createClipTask(videoId: string, createVideoClipTaskRequestDto: CreateVideoClipTaskRequestDto, ttl?: CreateClipTaskTtlEnum, options?: any): AxiosPromise<CreateVideoTaskResponseDto> {
+            return localVarFp.createClipTask(videoId, createVideoClipTaskRequestDto, ttl, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Create a processing task for a video. The task runs asynchronously and can be polled via the task status endpoint. Webhooks are also supported for video tasks.
+         * @summary Create a video processing task
          * @param {string} videoId 
          * @param {CreateVideoTaskRequestDto} createVideoTaskRequestDto 
+         * @param {CreateTaskTtlEnum} [ttl] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createTask(videoId: string, createVideoTaskRequestDto: CreateVideoTaskRequestDto, options?: any): AxiosPromise<CreateVideoTaskResponseDto> {
-            return localVarFp.createTask(videoId, createVideoTaskRequestDto, options).then((request) => request(axios, basePath));
+        createTask(videoId: string, createVideoTaskRequestDto: CreateVideoTaskRequestDto, ttl?: CreateTaskTtlEnum, options?: any): AxiosPromise<CreateVideoTaskResponseDto> {
+            return localVarFp.createTask(videoId, createVideoTaskRequestDto, ttl, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * Creates one captioning task per language in `translateTo` (1 to 20 languages, duplicates ignored) for the same video, and returns a task `id` per language. Each task renders its own captioned video and sends its own webhook when `notification` is set. Each language is billed like a separate single-language task. To transcribe once, pass the `transcriptTaskId` of a task of the same video, created without `translateTo`, whose transcript has finished: every language then translates that transcript instead of transcribing again (a transcript that has not finished, or one from a dubbed or Localise MAX task, is rejected). A language equal to `language` gets captions in that language, untranslated. Without `autoApprove: true`, each task waits for its own approve-transcript call before it renders. If an error stops the request part way, the response is still 201: `tasks` lists the tasks created (they will be processed and billed) and `notCreated` lists the languages to retry. Dubbing and Localise MAX are not supported here; use the single task endpoint per language for those.
+         * @summary Create translated caption tasks for several languages
+         * @param {string} videoId 
+         * @param {CreateVideoTranslationTasksRequestDto} createVideoTranslationTasksRequestDto 
+         * @param {CreateTranslationTasksTtlEnum} [ttl] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createTranslationTasks(videoId: string, createVideoTranslationTasksRequestDto: CreateVideoTranslationTasksRequestDto, ttl?: CreateTranslationTasksTtlEnum, options?: any): AxiosPromise<CreateVideoTranslationTasksResponseDto> {
+            return localVarFp.createTranslationTasks(videoId, createVideoTranslationTasksRequestDto, ttl, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Start a multipart upload session. Each chunk must be >= 5MB except the last one.
+         * @summary Initiate multipart video upload
          * @param {CreateVideoUploadRequestDto} createVideoUploadRequestDto 
+         * @param {CreateUploadTtlEnum} [ttl] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createUpload(createVideoUploadRequestDto: CreateVideoUploadRequestDto, options?: any): AxiosPromise<CreateVideoUploadResponseDto> {
-            return localVarFp.createUpload(createVideoUploadRequestDto, options).then((request) => request(axios, basePath));
+        createUpload(createVideoUploadRequestDto: CreateVideoUploadRequestDto, ttl?: CreateUploadTtlEnum, options?: any): AxiosPromise<CreateVideoUploadResponseDto> {
+            return localVarFp.createUpload(createVideoUploadRequestDto, ttl, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * Change an existing task whose transcript is ready. Send exactly one of `message` or `changes` (both or neither gives 400). The change creates a NEW task from the same transcript; the original task is not changed. **`message`**: 1 to 1,000 characters in plain words, for example \"move the captions higher and make them yellow\"; the API\'s model turns it into settings. Up to 30 messages an hour per account (dry runs count). Removing filler words and changing words are not supported. **`changes`**: the exact settings, for callers (such as an AI assistant) that choose them themselves; no model is called and there is no message limit. It takes `templateId` (a public template from `GET /templates`), `renderOptions` (`styleOptions`: `top`, `fontSize`, `fontColor`, `fontUppercase`, `strokeColor`; `subsOptions`; `highlightOptions`), `transcribeSettings.broll.brollPercent`, `autoCutSettings.silenceRemoval`, `translateTo` and `exportSettings` (`aspectRatio`, `fit`, `fitPosition`), with the same names and limits as `POST /videos/{videoId}/task`; any other key gives 400. Sizes and positions are absolute values, not steps: `top` 0-80 is the % from the top of the frame (smaller = higher on screen) and `fontSize` 8-70. A value the task already has is ignored. **Reading the current settings**: every successful response has `current`, the original task\'s settings as it renders now (template look for this video\'s shape with the task\'s own overrides, in the same names as `changes`); send `{\"changes\": {}, \"dryRun\": true}` to read it without changing anything (200 with an empty `diff`). **Response**: the new `taskId`, `editedFromTaskId`, a plain `summary`, the `diff` of changed settings (`from` = the value the task renders with now), `unsupported` (things asked for that cannot be done, `message` only), `notApplied` and `current`. With `dryRun: true` nothing is created or charged and the planned `diff` is returned with status 200 (for `message`, a later real call asks the model again, so its plan can differ slightly). Without `dryRun`, a change that changes nothing gives 400. A call can take up to about a minute and every call without `dryRun` creates and charges a new task, so do not retry on a timeout: the first call may already have created the task. **Billing** is the same in both modes: the new task is charged exactly like creating the same task with `transcriptTaskId` yourself (one render, no new transcription). Unchanged b-roll is reused. The new task gets its own copy of the transcript (and of reused b-roll), stored with its own `ttl`, so `PUT /videos/{videoId}/task/{id}/transcript` on it does not change the original. Optional `notification` sets a webhook for the new task (same format as `POST /videos/{videoId}/task`); the webhook of the original is not copied. The new task gets the `ttl` of the original unless you send `ttl`. An original task or video past its `ttl`, or whose transcript is no longer stored, gives 410. A task whose transcript or translation is not finished, or whose translation failed, gives 400; so does a task saved from the web editor, and a language change on a dubbed or Localise MAX task.
+         * @summary Edit a task in plain words or with exact settings
+         * @param {string} videoId 
+         * @param {string} taskId 
+         * @param {EditTaskRequestBodyDto} editTaskRequestBodyDto 
+         * @param {EditTaskTtlEnum} [ttl] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getTemplates(options?: any): AxiosPromise<Array<TemplateDto>> {
-            return localVarFp.getTemplates(options).then((request) => request(axios, basePath));
+        editTask(videoId: string, taskId: string, editTaskRequestBodyDto: EditTaskRequestBodyDto, ttl?: EditTaskTtlEnum, options?: any): AxiosPromise<EditTaskDryRunResponseDto> {
+            return localVarFp.editTask(videoId, taskId, editTaskRequestBodyDto, ttl, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * Get the transcript for a task as an array of word entries.
+         * @summary Get video task transcript
          * @param {string} videoId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -1167,7 +3823,19 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.getTranscript(videoId, id, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * Get the status and results (clips) of a video clip task.
+         * @summary Get video clip task status and results
+         * @param {string} videoId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getVideoClipTask(videoId: string, id: string, options?: any): AxiosPromise<GetVideoClipTaskResponseDto> {
+            return localVarFp.getVideoClipTask(videoId, id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Get the status and results of a video task, including transcript, download URL, and error details if failed.
+         * @summary Get video task status and results
          * @param {string} videoId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -1177,7 +3845,18 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.getVideoTask(videoId, id, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * Get a paginated list of videos with metadata and associated task IDs.
+         * @summary Get list of all videos
+         * @param {string} body List all videos
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listVideos(body: string, options?: any): AxiosPromise<void> {
+            return localVarFp.listVideos(body, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Update the transcript word entries for a task and return the updated transcript.
+         * @summary Update video task transcript
          * @param {string} videoId 
          * @param {string} id 
          * @param {Array<UpdateWordEntryDto>} updateWordEntryDto Array of updated word entries
@@ -1188,148 +3867,286 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.updateTranscript(videoId, id, updateWordEntryDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * Upload a video via multipart/form-data. Mimetypes allowed: `video/mp4`, `video/quicktime`.
+         * @summary Upload a video
          * @param {File} file 
+         * @param {UploadVideoTtlEnum} [ttl] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadVideo(file: File, options?: any): AxiosPromise<CreateVideoResponseDto> {
-            return localVarFp.uploadVideo(file, options).then((request) => request(axios, basePath));
+        uploadVideo(file: File, ttl?: UploadVideoTtlEnum, options?: any): AxiosPromise<CreateVideoResponseDto> {
+            return localVarFp.uploadVideo(file, ttl, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * Upload a video by URL. Mimetypes allowed: `video/mp4`, `video/quicktime`
+         * @summary Upload a video by URL
          * @param {VideoUploadByUrlRequestDto} videoUploadByUrlRequestDto URL of the video to upload. Mimetypes allowed: &#x60;video/mp4&#x60;, &#x60;video/quicktime&#x60;
+         * @param {UploadVideoByUrlTtlEnum} [ttl] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadVideoByUrl(videoUploadByUrlRequestDto: VideoUploadByUrlRequestDto, options?: any): AxiosPromise<CreateVideoResponseDto> {
-            return localVarFp.uploadVideoByUrl(videoUploadByUrlRequestDto, options).then((request) => request(axios, basePath));
+        uploadVideoByUrl(videoUploadByUrlRequestDto: VideoUploadByUrlRequestDto, ttl?: UploadVideoByUrlTtlEnum, options?: any): AxiosPromise<CreateVideoResponseDto> {
+            return localVarFp.uploadVideoByUrl(videoUploadByUrlRequestDto, ttl, options).then((request) => request(axios, basePath));
         },
     };
 };
 
 /**
- * DefaultApi - object-oriented interface
+ * VideosApi - object-oriented interface
  * @export
- * @class DefaultApi
+ * @class VideosApi
  * @extends {BaseAPI}
  */
-export class DefaultApi extends BaseAPI {
+export class VideosApi extends BaseAPI {
     /**
-     * 
+     * Approve the transcript for the specified task. Returns no content when successful.
+     * @summary Approve video task transcript
      * @param {string} videoId 
      * @param {string} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof DefaultApi
+     * @memberof VideosApi
      */
     public approveTranscript(videoId: string, id: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).approveTranscript(videoId, id, options).then((request) => request(this.axios, this.basePath));
+        return VideosApiFp(this.configuration).approveTranscript(videoId, id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
-     * 
+     * Complete a multipart upload session and create a video from the uploaded parts.
+     * @summary Complete multipart video upload
      * @param {object} body 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof DefaultApi
+     * @memberof VideosApi
      */
     public completeUpload(body: object, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).completeUpload(body, options).then((request) => request(this.axios, this.basePath));
+        return VideosApiFp(this.configuration).completeUpload(body, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
-     * 
+     * Create a clip generation task for a video. The task runs asynchronously and can be polled via the clip task status endpoint.
+     * @summary Create a video clip task
+     * @param {string} videoId 
+     * @param {CreateVideoClipTaskRequestDto} createVideoClipTaskRequestDto 
+     * @param {CreateClipTaskTtlEnum} [ttl] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof VideosApi
+     */
+    public createClipTask(videoId: string, createVideoClipTaskRequestDto: CreateVideoClipTaskRequestDto, ttl?: CreateClipTaskTtlEnum, options?: RawAxiosRequestConfig) {
+        return VideosApiFp(this.configuration).createClipTask(videoId, createVideoClipTaskRequestDto, ttl, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Create a processing task for a video. The task runs asynchronously and can be polled via the task status endpoint. Webhooks are also supported for video tasks.
+     * @summary Create a video processing task
      * @param {string} videoId 
      * @param {CreateVideoTaskRequestDto} createVideoTaskRequestDto 
+     * @param {CreateTaskTtlEnum} [ttl] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof DefaultApi
+     * @memberof VideosApi
      */
-    public createTask(videoId: string, createVideoTaskRequestDto: CreateVideoTaskRequestDto, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).createTask(videoId, createVideoTaskRequestDto, options).then((request) => request(this.axios, this.basePath));
+    public createTask(videoId: string, createVideoTaskRequestDto: CreateVideoTaskRequestDto, ttl?: CreateTaskTtlEnum, options?: RawAxiosRequestConfig) {
+        return VideosApiFp(this.configuration).createTask(videoId, createVideoTaskRequestDto, ttl, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
-     * 
+     * Creates one captioning task per language in `translateTo` (1 to 20 languages, duplicates ignored) for the same video, and returns a task `id` per language. Each task renders its own captioned video and sends its own webhook when `notification` is set. Each language is billed like a separate single-language task. To transcribe once, pass the `transcriptTaskId` of a task of the same video, created without `translateTo`, whose transcript has finished: every language then translates that transcript instead of transcribing again (a transcript that has not finished, or one from a dubbed or Localise MAX task, is rejected). A language equal to `language` gets captions in that language, untranslated. Without `autoApprove: true`, each task waits for its own approve-transcript call before it renders. If an error stops the request part way, the response is still 201: `tasks` lists the tasks created (they will be processed and billed) and `notCreated` lists the languages to retry. Dubbing and Localise MAX are not supported here; use the single task endpoint per language for those.
+     * @summary Create translated caption tasks for several languages
+     * @param {string} videoId 
+     * @param {CreateVideoTranslationTasksRequestDto} createVideoTranslationTasksRequestDto 
+     * @param {CreateTranslationTasksTtlEnum} [ttl] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof VideosApi
+     */
+    public createTranslationTasks(videoId: string, createVideoTranslationTasksRequestDto: CreateVideoTranslationTasksRequestDto, ttl?: CreateTranslationTasksTtlEnum, options?: RawAxiosRequestConfig) {
+        return VideosApiFp(this.configuration).createTranslationTasks(videoId, createVideoTranslationTasksRequestDto, ttl, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Start a multipart upload session. Each chunk must be >= 5MB except the last one.
+     * @summary Initiate multipart video upload
      * @param {CreateVideoUploadRequestDto} createVideoUploadRequestDto 
+     * @param {CreateUploadTtlEnum} [ttl] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof DefaultApi
+     * @memberof VideosApi
      */
-    public createUpload(createVideoUploadRequestDto: CreateVideoUploadRequestDto, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).createUpload(createVideoUploadRequestDto, options).then((request) => request(this.axios, this.basePath));
+    public createUpload(createVideoUploadRequestDto: CreateVideoUploadRequestDto, ttl?: CreateUploadTtlEnum, options?: RawAxiosRequestConfig) {
+        return VideosApiFp(this.configuration).createUpload(createVideoUploadRequestDto, ttl, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
-     * 
+     * Change an existing task whose transcript is ready. Send exactly one of `message` or `changes` (both or neither gives 400). The change creates a NEW task from the same transcript; the original task is not changed. **`message`**: 1 to 1,000 characters in plain words, for example \"move the captions higher and make them yellow\"; the API\'s model turns it into settings. Up to 30 messages an hour per account (dry runs count). Removing filler words and changing words are not supported. **`changes`**: the exact settings, for callers (such as an AI assistant) that choose them themselves; no model is called and there is no message limit. It takes `templateId` (a public template from `GET /templates`), `renderOptions` (`styleOptions`: `top`, `fontSize`, `fontColor`, `fontUppercase`, `strokeColor`; `subsOptions`; `highlightOptions`), `transcribeSettings.broll.brollPercent`, `autoCutSettings.silenceRemoval`, `translateTo` and `exportSettings` (`aspectRatio`, `fit`, `fitPosition`), with the same names and limits as `POST /videos/{videoId}/task`; any other key gives 400. Sizes and positions are absolute values, not steps: `top` 0-80 is the % from the top of the frame (smaller = higher on screen) and `fontSize` 8-70. A value the task already has is ignored. **Reading the current settings**: every successful response has `current`, the original task\'s settings as it renders now (template look for this video\'s shape with the task\'s own overrides, in the same names as `changes`); send `{\"changes\": {}, \"dryRun\": true}` to read it without changing anything (200 with an empty `diff`). **Response**: the new `taskId`, `editedFromTaskId`, a plain `summary`, the `diff` of changed settings (`from` = the value the task renders with now), `unsupported` (things asked for that cannot be done, `message` only), `notApplied` and `current`. With `dryRun: true` nothing is created or charged and the planned `diff` is returned with status 200 (for `message`, a later real call asks the model again, so its plan can differ slightly). Without `dryRun`, a change that changes nothing gives 400. A call can take up to about a minute and every call without `dryRun` creates and charges a new task, so do not retry on a timeout: the first call may already have created the task. **Billing** is the same in both modes: the new task is charged exactly like creating the same task with `transcriptTaskId` yourself (one render, no new transcription). Unchanged b-roll is reused. The new task gets its own copy of the transcript (and of reused b-roll), stored with its own `ttl`, so `PUT /videos/{videoId}/task/{id}/transcript` on it does not change the original. Optional `notification` sets a webhook for the new task (same format as `POST /videos/{videoId}/task`); the webhook of the original is not copied. The new task gets the `ttl` of the original unless you send `ttl`. An original task or video past its `ttl`, or whose transcript is no longer stored, gives 410. A task whose transcript or translation is not finished, or whose translation failed, gives 400; so does a task saved from the web editor, and a language change on a dubbed or Localise MAX task.
+     * @summary Edit a task in plain words or with exact settings
+     * @param {string} videoId 
+     * @param {string} taskId 
+     * @param {EditTaskRequestBodyDto} editTaskRequestBodyDto 
+     * @param {EditTaskTtlEnum} [ttl] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof DefaultApi
+     * @memberof VideosApi
      */
-    public getTemplates(options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).getTemplates(options).then((request) => request(this.axios, this.basePath));
+    public editTask(videoId: string, taskId: string, editTaskRequestBodyDto: EditTaskRequestBodyDto, ttl?: EditTaskTtlEnum, options?: RawAxiosRequestConfig) {
+        return VideosApiFp(this.configuration).editTask(videoId, taskId, editTaskRequestBodyDto, ttl, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
-     * 
+     * Get the transcript for a task as an array of word entries.
+     * @summary Get video task transcript
      * @param {string} videoId 
      * @param {string} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof DefaultApi
+     * @memberof VideosApi
      */
     public getTranscript(videoId: string, id: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).getTranscript(videoId, id, options).then((request) => request(this.axios, this.basePath));
+        return VideosApiFp(this.configuration).getTranscript(videoId, id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
-     * 
+     * Get the status and results (clips) of a video clip task.
+     * @summary Get video clip task status and results
      * @param {string} videoId 
      * @param {string} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof DefaultApi
+     * @memberof VideosApi
      */
-    public getVideoTask(videoId: string, id: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).getVideoTask(videoId, id, options).then((request) => request(this.axios, this.basePath));
+    public getVideoClipTask(videoId: string, id: string, options?: RawAxiosRequestConfig) {
+        return VideosApiFp(this.configuration).getVideoClipTask(videoId, id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
-     * 
+     * Get the status and results of a video task, including transcript, download URL, and error details if failed.
+     * @summary Get video task status and results
+     * @param {string} videoId 
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof VideosApi
+     */
+    public getVideoTask(videoId: string, id: string, options?: RawAxiosRequestConfig) {
+        return VideosApiFp(this.configuration).getVideoTask(videoId, id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get a paginated list of videos with metadata and associated task IDs.
+     * @summary Get list of all videos
+     * @param {string} body List all videos
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof VideosApi
+     */
+    public listVideos(body: string, options?: RawAxiosRequestConfig) {
+        return VideosApiFp(this.configuration).listVideos(body, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Update the transcript word entries for a task and return the updated transcript.
+     * @summary Update video task transcript
      * @param {string} videoId 
      * @param {string} id 
      * @param {Array<UpdateWordEntryDto>} updateWordEntryDto Array of updated word entries
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof DefaultApi
+     * @memberof VideosApi
      */
     public updateTranscript(videoId: string, id: string, updateWordEntryDto: Array<UpdateWordEntryDto>, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).updateTranscript(videoId, id, updateWordEntryDto, options).then((request) => request(this.axios, this.basePath));
+        return VideosApiFp(this.configuration).updateTranscript(videoId, id, updateWordEntryDto, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
-     * 
+     * Upload a video via multipart/form-data. Mimetypes allowed: `video/mp4`, `video/quicktime`.
+     * @summary Upload a video
      * @param {File} file 
+     * @param {UploadVideoTtlEnum} [ttl] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof DefaultApi
+     * @memberof VideosApi
      */
-    public uploadVideo(file: File, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).uploadVideo(file, options).then((request) => request(this.axios, this.basePath));
+    public uploadVideo(file: File, ttl?: UploadVideoTtlEnum, options?: RawAxiosRequestConfig) {
+        return VideosApiFp(this.configuration).uploadVideo(file, ttl, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
-     * 
+     * Upload a video by URL. Mimetypes allowed: `video/mp4`, `video/quicktime`
+     * @summary Upload a video by URL
      * @param {VideoUploadByUrlRequestDto} videoUploadByUrlRequestDto URL of the video to upload. Mimetypes allowed: &#x60;video/mp4&#x60;, &#x60;video/quicktime&#x60;
+     * @param {UploadVideoByUrlTtlEnum} [ttl] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof DefaultApi
+     * @memberof VideosApi
      */
-    public uploadVideoByUrl(videoUploadByUrlRequestDto: VideoUploadByUrlRequestDto, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).uploadVideoByUrl(videoUploadByUrlRequestDto, options).then((request) => request(this.axios, this.basePath));
+    public uploadVideoByUrl(videoUploadByUrlRequestDto: VideoUploadByUrlRequestDto, ttl?: UploadVideoByUrlTtlEnum, options?: RawAxiosRequestConfig) {
+        return VideosApiFp(this.configuration).uploadVideoByUrl(videoUploadByUrlRequestDto, ttl, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
+/**
+ * @export
+ */
+export const CreateClipTaskTtlEnum = {
+    _1d: '1d',
+    _7d: '7d',
+    _30d: '30d'
+} as const;
+export type CreateClipTaskTtlEnum = typeof CreateClipTaskTtlEnum[keyof typeof CreateClipTaskTtlEnum];
+/**
+ * @export
+ */
+export const CreateTaskTtlEnum = {
+    _1d: '1d',
+    _7d: '7d',
+    _30d: '30d'
+} as const;
+export type CreateTaskTtlEnum = typeof CreateTaskTtlEnum[keyof typeof CreateTaskTtlEnum];
+/**
+ * @export
+ */
+export const CreateTranslationTasksTtlEnum = {
+    _1d: '1d',
+    _7d: '7d',
+    _30d: '30d'
+} as const;
+export type CreateTranslationTasksTtlEnum = typeof CreateTranslationTasksTtlEnum[keyof typeof CreateTranslationTasksTtlEnum];
+/**
+ * @export
+ */
+export const CreateUploadTtlEnum = {
+    _1d: '1d',
+    _7d: '7d',
+    _30d: '30d'
+} as const;
+export type CreateUploadTtlEnum = typeof CreateUploadTtlEnum[keyof typeof CreateUploadTtlEnum];
+/**
+ * @export
+ */
+export const EditTaskTtlEnum = {
+    _1d: '1d',
+    _7d: '7d',
+    _30d: '30d'
+} as const;
+export type EditTaskTtlEnum = typeof EditTaskTtlEnum[keyof typeof EditTaskTtlEnum];
+/**
+ * @export
+ */
+export const UploadVideoTtlEnum = {
+    _1d: '1d',
+    _7d: '7d',
+    _30d: '30d'
+} as const;
+export type UploadVideoTtlEnum = typeof UploadVideoTtlEnum[keyof typeof UploadVideoTtlEnum];
+/**
+ * @export
+ */
+export const UploadVideoByUrlTtlEnum = {
+    _1d: '1d',
+    _7d: '7d',
+    _30d: '30d'
+} as const;
+export type UploadVideoByUrlTtlEnum = typeof UploadVideoByUrlTtlEnum[keyof typeof UploadVideoByUrlTtlEnum];
 
 
