@@ -2558,6 +2558,11 @@
       "ListVideoMetadataDtoResponse": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id of the video's metadata record",
+            "example": "128d0360-402f-4845-af97-1f2206bbf8ef"
+          },
           "duration": {
             "type": "number",
             "description": "Duration of video in seconds",
@@ -2573,16 +2578,22 @@
             "description": "Width of video in pixels",
             "example": 1080
           }
-        },
-        "required": [
-          "duration",
-          "height",
-          "width"
-        ]
+        }
       },
       "ListVideosResponseDto": {
         "type": "object",
         "properties": {
+          "ttl": {
+            "nullable": true,
+            "description": "TTL of video before it's deleted and inaccessible, or null when the video was added without one",
+            "example": "1d",
+            "type": "string",
+            "enum": [
+              "1d",
+              "7d",
+              "30d"
+            ]
+          },
           "id": {
             "type": "string",
             "description": "Id of the uploaded video",
@@ -2605,7 +2616,7 @@
             ]
           },
           "metadata": {
-            "description": "Metadata of the uploaded video",
+            "description": "Metadata of the uploaded video. An empty object until ZapCap has read the file, for example when an upload was never completed.",
             "example": "{",
             "allOf": [
               {
@@ -2620,16 +2631,6 @@
             "items": {
               "type": "string"
             }
-          },
-          "ttl": {
-            "type": "string",
-            "description": "TTL of video before it's deleted and inaccessible",
-            "example": "1d",
-            "enum": [
-              "1d",
-              "7d",
-              "30d"
-            ]
           }
         },
         "required": [
@@ -4777,6 +4778,11 @@
             "description": "The template id: send it as `templateId`.",
             "example": "a51c5222-47a7-4c37-b052-7b9853d66bf6"
           },
+          "name": {
+            "type": "string",
+            "description": "The caption style's name, as the ZapCap app shows it.",
+            "example": "Maya"
+          },
           "categories": {
             "description": "Categories the template can be belongs to. Animated has animated emojis, highlighted has highlighted emphasis words, and basic has no emojis.",
             "example": [
@@ -4806,6 +4812,7 @@
         },
         "required": [
           "id",
+          "name",
           "categories",
           "previewUrl",
           "previews"

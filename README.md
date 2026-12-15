@@ -188,6 +188,7 @@ Polling is fine for scripts. For production, [webhooks](#webhooks) tell you when
 - New: `verifyWebhook`, `isValidSignature` and `computeSignature` check that a webhook came from ZapCap (`X-Signature`, `X-Signature-Previous`, several secrets while you rotate). They take a Buffer, a string or parsed JSON, with Node or Fetch headers. Typed payloads: `WebhookPayload` (`TranscriptNotification`, `RenderNotification`, `RenderProgressNotification`, `ClipNotification`). Unit tests: `npm test`.
 - The API spec now documents the webhook payloads, so they are also generated types: `CaptionTaskWebhookNotification` (`WebhookTranscriptNotification`, `WebhookRenderNotification`, `WebhookRenderProgressNotification`) and `ClipTaskWebhookNotification` (`WebhookClipNotification`, `WebhookRenderNotification`).
 - Two generated types were renamed: `TemplateDtoPreviews` is now `TemplatePreviewsDto`, and `GetVideoClipTaskResponseDtoStorageIds` is now `VideoClipTaskStorageIdsDto`. The old names are still exported as aliases.
+- Types now match what the API returns: `TemplateDto` has `name` (the style's name in the ZapCap app). In `listVideos` results, `metadata` has an optional `id`; `duration`, `height` and `width` are optional, because `metadata` is empty until ZapCap has read the file; and `ttl` can be `null` for a video added without one. Code that reads `metadata.duration` and similar fields directly may now get a TypeScript error: check for `undefined` first.
 
 ## Changes in 1.1.0
 
