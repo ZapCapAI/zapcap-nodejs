@@ -574,7 +574,54 @@
           {
             "API_KEY": []
           }
-        ]
+        ],
+        "callbacks": {
+          "notification": {
+            "{$request.body#/notification/recipient}": {
+              "post": {
+                "summary": "Webhook notification",
+                "description": "ZapCap POSTs JSON to `notification.recipient` for each event named in `notification.notificationsFor`. When a task fails, only one of those notifications is sent. Check `X-Signature` against the raw body before you trust it. The request comes with `User-Agent: ZapCap API Webhook Client (1.0.0)`. Guide: https://platform.zapcap.ai/docs/guides/webhooks",
+                "parameters": [
+                  {
+                    "name": "X-Signature",
+                    "in": "header",
+                    "required": true,
+                    "description": "Hex HMAC-SHA256 of the raw request body, keyed with your webhook secret (https://platform.zapcap.ai/dashboard/api-key).",
+                    "schema": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  {
+                    "name": "X-Signature-Previous",
+                    "in": "header",
+                    "required": false,
+                    "description": "Sent for 24 hours after you rotate the webhook secret: the same signature, made with the old secret.",
+                    "schema": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  }
+                ],
+                "requestBody": {
+                  "required": true,
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/CaptionTaskWebhookNotification"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": {
+                    "description": "Answer with any 2xx status within 10 seconds. Another status, a slower answer or a connection error counts as failed: ZapCap sends the same notification again about a minute later, with the same `eventId`, up to 5 attempts in total."
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/videos/{videoId}/tasks/{taskId}/edit": {
@@ -705,7 +752,54 @@
           {
             "API_KEY": []
           }
-        ]
+        ],
+        "callbacks": {
+          "notification": {
+            "{$request.body#/notification/recipient}": {
+              "post": {
+                "summary": "Webhook notification",
+                "description": "ZapCap POSTs JSON to `notification.recipient` for each event named in `notification.notificationsFor`. When a task fails, only one of those notifications is sent. Check `X-Signature` against the raw body before you trust it. The request comes with `User-Agent: ZapCap API Webhook Client (1.0.0)`. Guide: https://platform.zapcap.ai/docs/guides/webhooks",
+                "parameters": [
+                  {
+                    "name": "X-Signature",
+                    "in": "header",
+                    "required": true,
+                    "description": "Hex HMAC-SHA256 of the raw request body, keyed with your webhook secret (https://platform.zapcap.ai/dashboard/api-key).",
+                    "schema": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  {
+                    "name": "X-Signature-Previous",
+                    "in": "header",
+                    "required": false,
+                    "description": "Sent for 24 hours after you rotate the webhook secret: the same signature, made with the old secret.",
+                    "schema": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  }
+                ],
+                "requestBody": {
+                  "required": true,
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/CaptionTaskWebhookNotification"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": {
+                    "description": "Answer with any 2xx status within 10 seconds. Another status, a slower answer or a connection error counts as failed: ZapCap sends the same notification again about a minute later, with the same `eventId`, up to 5 attempts in total."
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/videos/{videoId}/tasks/translations": {
@@ -816,7 +910,54 @@
           {
             "API_KEY": []
           }
-        ]
+        ],
+        "callbacks": {
+          "notification": {
+            "{$request.body#/notification/recipient}": {
+              "post": {
+                "summary": "Webhook notification",
+                "description": "ZapCap POSTs JSON to `notification.recipient` for each event named in `notification.notificationsFor`. When a task fails, only one of those notifications is sent. Check `X-Signature` against the raw body before you trust it. The request comes with `User-Agent: ZapCap API Webhook Client (1.0.0)`. Guide: https://platform.zapcap.ai/docs/guides/webhooks",
+                "parameters": [
+                  {
+                    "name": "X-Signature",
+                    "in": "header",
+                    "required": true,
+                    "description": "Hex HMAC-SHA256 of the raw request body, keyed with your webhook secret (https://platform.zapcap.ai/dashboard/api-key).",
+                    "schema": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  {
+                    "name": "X-Signature-Previous",
+                    "in": "header",
+                    "required": false,
+                    "description": "Sent for 24 hours after you rotate the webhook secret: the same signature, made with the old secret.",
+                    "schema": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  }
+                ],
+                "requestBody": {
+                  "required": true,
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/CaptionTaskWebhookNotification"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": {
+                    "description": "Answer with any 2xx status within 10 seconds. Another status, a slower answer or a connection error counts as failed: ZapCap sends the same notification again about a minute later, with the same `eventId`, up to 5 attempts in total."
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/videos/{videoId}/task/{id}": {
@@ -1423,7 +1564,54 @@
           {
             "API_KEY": []
           }
-        ]
+        ],
+        "callbacks": {
+          "notification": {
+            "{$request.body#/notification/recipient}": {
+              "post": {
+                "summary": "Webhook notification",
+                "description": "ZapCap POSTs JSON to `notification.recipient` for each event named in `notification.notificationsFor`. When a task fails, only one of those notifications is sent. Check `X-Signature` against the raw body before you trust it. The request comes with `User-Agent: ZapCap API Webhook Client (1.0.0)`. Guide: https://platform.zapcap.ai/docs/guides/webhooks",
+                "parameters": [
+                  {
+                    "name": "X-Signature",
+                    "in": "header",
+                    "required": true,
+                    "description": "Hex HMAC-SHA256 of the raw request body, keyed with your webhook secret (https://platform.zapcap.ai/dashboard/api-key).",
+                    "schema": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  {
+                    "name": "X-Signature-Previous",
+                    "in": "header",
+                    "required": false,
+                    "description": "Sent for 24 hours after you rotate the webhook secret: the same signature, made with the old secret.",
+                    "schema": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  }
+                ],
+                "requestBody": {
+                  "required": true,
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/ClipTaskWebhookNotification"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": {
+                    "description": "Answer with any 2xx status within 10 seconds. Another status, a slower answer or a connection error counts as failed: ZapCap sends the same notification again about a minute later, with the same `eventId`, up to 5 attempts in total."
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/videos/{videoId}/clipTask/{id}/clips/{index}/render": {
@@ -4745,6 +4933,232 @@
             "type": "string",
             "description": "The HTTP status text, such as `Bad Request`. Not always sent.",
             "example": "Bad Request"
+          }
+        }
+      },
+      "WebhookTranscriptNotification": {
+        "type": "object",
+        "description": "Sent when the transcript is ready (`transcriptionCompleted`) or the task failed.",
+        "required": [
+          "eventId",
+          "event",
+          "taskId",
+          "notificationFor",
+          "filename"
+        ],
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "description": "The same for every delivery of this notification: use it to skip repeats."
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "transcriptionCompleted",
+              "failed"
+            ]
+          },
+          "taskId": {
+            "type": "string",
+            "description": "The caption task."
+          },
+          "notificationFor": {
+            "type": "string",
+            "enum": [
+              "transcript"
+            ]
+          },
+          "filename": {
+            "type": "string",
+            "description": "The source video's file name."
+          },
+          "transcriptUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "The transcript as JSON. The link works for 60 minutes. Not set when there is no transcript."
+          }
+        }
+      },
+      "WebhookRenderNotification": {
+        "type": "object",
+        "description": "Sent when the video is rendered (`completed`) or the task failed. Get the task for `error` to see why it failed.",
+        "required": [
+          "eventId",
+          "event",
+          "taskId",
+          "notificationFor",
+          "filename"
+        ],
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "description": "The same for every delivery of this notification: use it to skip repeats."
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "failed"
+            ]
+          },
+          "taskId": {
+            "type": "string",
+            "description": "The caption task. For a short made by a clip task, the clip's `render.taskId`."
+          },
+          "notificationFor": {
+            "type": "string",
+            "enum": [
+              "render"
+            ]
+          },
+          "filename": {
+            "type": "string",
+            "description": "The source video's file name."
+          },
+          "transcriptUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "The transcript as JSON. The link works for 60 minutes. Not set when there is no transcript."
+          },
+          "renderUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "The rendered video. The link works for 60 minutes. Not set when the render failed."
+          }
+        }
+      },
+      "WebhookRenderProgressNotification": {
+        "type": "object",
+        "description": "Sent several times while the video renders.",
+        "required": [
+          "eventId",
+          "event",
+          "taskId",
+          "notificationFor",
+          "filename",
+          "progress"
+        ],
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "description": "The same for every delivery of this notification: use it to skip repeats."
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "rendering"
+            ]
+          },
+          "taskId": {
+            "type": "string",
+            "description": "The caption task."
+          },
+          "notificationFor": {
+            "type": "string",
+            "enum": [
+              "renderProgress"
+            ]
+          },
+          "filename": {
+            "type": "string",
+            "description": "The source video's file name."
+          },
+          "progress": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "How far the render is, from 0 to 1.",
+            "example": 0.42
+          }
+        }
+      },
+      "WebhookClipNotification": {
+        "type": "object",
+        "description": "Sent once when a `clips_metadata` clip task has picked its clips (`completed`) or failed.",
+        "required": [
+          "eventId",
+          "event",
+          "taskId",
+          "notificationFor",
+          "videoId"
+        ],
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "description": "The same for every delivery of this notification: use it to skip repeats."
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "failed"
+            ]
+          },
+          "taskId": {
+            "type": "string",
+            "description": "The clip task."
+          },
+          "notificationFor": {
+            "type": "string",
+            "enum": [
+              "clip"
+            ]
+          },
+          "videoId": {
+            "type": "string",
+            "description": "The source video."
+          },
+          "clips": {
+            "type": "array",
+            "description": "The picked clips, best first, as `GET /videos/{videoId}/clipTask/{taskId}` returns them. With `render`, each clip has `render.taskId` and `render.videoId` (or only `render.error` when its short could not be made), but no render status yet: each short sends its own `render` notification.",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "failureReason": {
+            "type": "string",
+            "description": "Why the task failed. Set only when `event` is `failed`."
+          }
+        }
+      },
+      "CaptionTaskWebhookNotification": {
+        "description": "Any notification a caption task sends; `notificationFor` says which.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/WebhookTranscriptNotification"
+          },
+          {
+            "$ref": "#/components/schemas/WebhookRenderNotification"
+          },
+          {
+            "$ref": "#/components/schemas/WebhookRenderProgressNotification"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "notificationFor",
+          "mapping": {
+            "transcript": "#/components/schemas/WebhookTranscriptNotification",
+            "render": "#/components/schemas/WebhookRenderNotification",
+            "renderProgress": "#/components/schemas/WebhookRenderProgressNotification"
+          }
+        }
+      },
+      "ClipTaskWebhookNotification": {
+        "description": "Any notification a clip task sends; `notificationFor` says which.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/WebhookClipNotification"
+          },
+          {
+            "$ref": "#/components/schemas/WebhookRenderNotification"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "notificationFor",
+          "mapping": {
+            "clip": "#/components/schemas/WebhookClipNotification",
+            "render": "#/components/schemas/WebhookRenderNotification"
           }
         }
       }
