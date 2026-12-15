@@ -1842,23 +1842,29 @@ export interface ListFontsResponseDto {
  */
 export interface ListVideoMetadataDtoResponse {
     /**
+     * Id of the video\'s metadata record
+     * @type {string}
+     * @memberof ListVideoMetadataDtoResponse
+     */
+    'id'?: string;
+    /**
      * Duration of video in seconds
      * @type {number}
      * @memberof ListVideoMetadataDtoResponse
      */
-    'duration': number;
+    'duration'?: number;
     /**
      * Height of video in pixels
      * @type {number}
      * @memberof ListVideoMetadataDtoResponse
      */
-    'height': number;
+    'height'?: number;
     /**
      * Width of video in pixels
      * @type {number}
      * @memberof ListVideoMetadataDtoResponse
      */
-    'width': number;
+    'width'?: number;
 }
 /**
  * 
@@ -1898,6 +1904,12 @@ export interface ListVideos200Response {
  */
 export interface ListVideosResponseDto {
     /**
+     * TTL of video before it\'s deleted and inaccessible, or null when the video was added without one
+     * @type {string}
+     * @memberof ListVideosResponseDto
+     */
+    'ttl'?: ListVideosResponseDtoTtlEnum | null;
+    /**
      * Id of the uploaded video
      * @type {string}
      * @memberof ListVideosResponseDto
@@ -1916,7 +1928,7 @@ export interface ListVideosResponseDto {
      */
     'status': ListVideosResponseDtoStatusEnum;
     /**
-     * Metadata of the uploaded video
+     * Metadata of the uploaded video. An empty object until ZapCap has read the file, for example when an upload was never completed.
      * @type {ListVideoMetadataDtoResponse}
      * @memberof ListVideosResponseDto
      */
@@ -1927,14 +1939,15 @@ export interface ListVideosResponseDto {
      * @memberof ListVideosResponseDto
      */
     'videoTasks': Array<string>;
-    /**
-     * TTL of video before it\'s deleted and inaccessible
-     * @type {string}
-     * @memberof ListVideosResponseDto
-     */
-    'ttl'?: ListVideosResponseDtoTtlEnum;
 }
 
+export const ListVideosResponseDtoTtlEnum = {
+    _1d: '1d',
+    _7d: '7d',
+    _30d: '30d'
+} as const;
+
+export type ListVideosResponseDtoTtlEnum = typeof ListVideosResponseDtoTtlEnum[keyof typeof ListVideosResponseDtoTtlEnum];
 export const ListVideosResponseDtoStatusEnum = {
     Todo: 'todo',
     Uploaded: 'uploaded',
@@ -1943,13 +1956,6 @@ export const ListVideosResponseDtoStatusEnum = {
 } as const;
 
 export type ListVideosResponseDtoStatusEnum = typeof ListVideosResponseDtoStatusEnum[keyof typeof ListVideosResponseDtoStatusEnum];
-export const ListVideosResponseDtoTtlEnum = {
-    _1d: '1d',
-    _7d: '7d',
-    _30d: '30d'
-} as const;
-
-export type ListVideosResponseDtoTtlEnum = typeof ListVideosResponseDtoTtlEnum[keyof typeof ListVideosResponseDtoTtlEnum];
 
 /**
  * 
@@ -2316,6 +2322,12 @@ export interface TemplateDto {
      * @memberof TemplateDto
      */
     'id': string;
+    /**
+     * The caption style\'s name, as the ZapCap app shows it.
+     * @type {string}
+     * @memberof TemplateDto
+     */
+    'name': string;
     /**
      * Categories the template can be belongs to. Animated has animated emojis, highlighted has highlighted emphasis words, and basic has no emojis.
      * @type {Array<string>}
