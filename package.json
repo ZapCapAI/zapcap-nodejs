@@ -12,6 +12,7 @@
     "fetchSpec": "node scripts/fetch-spec.mjs",
     "generateClient": "node scripts/fetch-spec.mjs && openapi-generator-cli generate -g typescript-axios -i api.json -o ./src/",
     "smoke": "node scripts/smoke.mjs",
+    "test": "tsc && node --test test/*.test.mjs",
     "prepublishOnly": "npm run build"
   },
   "files": [
