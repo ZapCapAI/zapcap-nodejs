@@ -186,6 +186,7 @@ Polling is fine for scripts. For production, [webhooks](#webhooks) tell you when
 - New: `renderClip(videoId, clipTaskId, index, body)` renders a clip again with trims, cuts and layouts (`RenderClipRequestDto`, `RenderClipResponseDto`, `SourceRangeDto`, `EditSegmentDto`, `NormRectDto`, `PanPointDto`).
 - Every field now carries the API's description in its doc comment. The settings `editTask` returns in `current` are typed (`number | null`, `string | null`, `boolean | null`; they were `object | null`), and its `diff` values are `boolean | number | string`. Error bodies are typed as `ApiError`.
 - New: `verifyWebhook`, `isValidSignature` and `computeSignature` check that a webhook came from ZapCap (`X-Signature`, `X-Signature-Previous`, several secrets while you rotate). They take a Buffer, a string or parsed JSON, with Node or Fetch headers. Typed payloads: `WebhookPayload` (`TranscriptNotification`, `RenderNotification`, `RenderProgressNotification`, `ClipNotification`). Unit tests: `npm test`.
+- The API spec now documents the webhook payloads, so they are also generated types: `CaptionTaskWebhookNotification` (`WebhookTranscriptNotification`, `WebhookRenderNotification`, `WebhookRenderProgressNotification`) and `ClipTaskWebhookNotification` (`WebhookClipNotification`, `WebhookRenderNotification`).
 - Two generated types were renamed: `TemplateDtoPreviews` is now `TemplatePreviewsDto`, and `GetVideoClipTaskResponseDtoStorageIds` is now `VideoClipTaskStorageIdsDto`. The old names are still exported as aliases.
 
 ## Changes in 1.1.0

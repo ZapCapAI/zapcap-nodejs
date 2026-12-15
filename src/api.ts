@@ -125,6 +125,13 @@ export interface BrollOptionsDto {
     'customBrolls'?: Array<CustomBrollDto>;
 }
 /**
+ * @type CaptionTaskWebhookNotification
+ * Any notification a caption task sends; `notificationFor` says which.
+ * @export
+ */
+export type CaptionTaskWebhookNotification = { notificationFor: 'render' } & WebhookRenderNotification | { notificationFor: 'renderProgress' } & WebhookRenderProgressNotification | { notificationFor: 'transcript' } & WebhookTranscriptNotification;
+
+/**
  * 
  * @export
  * @interface ClipRenderRequestDto
@@ -170,6 +177,13 @@ export interface ClipSourceRangeDto {
      */
     'end': number;
 }
+/**
+ * @type ClipTaskWebhookNotification
+ * Any notification a clip task sends; `notificationFor` says which.
+ * @export
+ */
+export type ClipTaskWebhookNotification = { notificationFor: 'clip' } & WebhookClipNotification | { notificationFor: 'render' } & WebhookRenderNotification;
+
 /**
  * 
  * @export
@@ -2666,6 +2680,241 @@ export interface VideoUploadByUrlRequestDto {
      */
     'url': string;
 }
+/**
+ * Sent once when a `clips_metadata` clip task has picked its clips (`completed`) or failed.
+ * @export
+ * @interface WebhookClipNotification
+ */
+export interface WebhookClipNotification {
+    /**
+     * The same for every delivery of this notification: use it to skip repeats.
+     * @type {string}
+     * @memberof WebhookClipNotification
+     */
+    'eventId': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof WebhookClipNotification
+     */
+    'event': WebhookClipNotificationEventEnum;
+    /**
+     * The clip task.
+     * @type {string}
+     * @memberof WebhookClipNotification
+     */
+    'taskId': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof WebhookClipNotification
+     */
+    'notificationFor': WebhookClipNotificationNotificationForEnum;
+    /**
+     * The source video.
+     * @type {string}
+     * @memberof WebhookClipNotification
+     */
+    'videoId': string;
+    /**
+     * The picked clips, best first, as `GET /videos/{videoId}/clipTask/{taskId}` returns them. With `render`, each clip has `render.taskId` and `render.videoId` (or only `render.error` when its short could not be made), but no render status yet: each short sends its own `render` notification.
+     * @type {Array<{ [key: string]: any; }>}
+     * @memberof WebhookClipNotification
+     */
+    'clips'?: Array<{ [key: string]: any; }>;
+    /**
+     * Why the task failed. Set only when `event` is `failed`.
+     * @type {string}
+     * @memberof WebhookClipNotification
+     */
+    'failureReason'?: string;
+}
+
+export const WebhookClipNotificationEventEnum = {
+    Completed: 'completed',
+    Failed: 'failed'
+} as const;
+
+export type WebhookClipNotificationEventEnum = typeof WebhookClipNotificationEventEnum[keyof typeof WebhookClipNotificationEventEnum];
+export const WebhookClipNotificationNotificationForEnum = {
+    Clip: 'clip'
+} as const;
+
+export type WebhookClipNotificationNotificationForEnum = typeof WebhookClipNotificationNotificationForEnum[keyof typeof WebhookClipNotificationNotificationForEnum];
+
+/**
+ * Sent when the video is rendered (`completed`) or the task failed. Get the task for `error` to see why it failed.
+ * @export
+ * @interface WebhookRenderNotification
+ */
+export interface WebhookRenderNotification {
+    /**
+     * The same for every delivery of this notification: use it to skip repeats.
+     * @type {string}
+     * @memberof WebhookRenderNotification
+     */
+    'eventId': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof WebhookRenderNotification
+     */
+    'event': WebhookRenderNotificationEventEnum;
+    /**
+     * The caption task. For a short made by a clip task, the clip\'s `render.taskId`.
+     * @type {string}
+     * @memberof WebhookRenderNotification
+     */
+    'taskId': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof WebhookRenderNotification
+     */
+    'notificationFor': WebhookRenderNotificationNotificationForEnum;
+    /**
+     * The source video\'s file name.
+     * @type {string}
+     * @memberof WebhookRenderNotification
+     */
+    'filename': string;
+    /**
+     * The transcript as JSON. The link works for 60 minutes. Not set when there is no transcript.
+     * @type {string}
+     * @memberof WebhookRenderNotification
+     */
+    'transcriptUrl'?: string;
+    /**
+     * The rendered video. The link works for 60 minutes. Not set when the render failed.
+     * @type {string}
+     * @memberof WebhookRenderNotification
+     */
+    'renderUrl'?: string;
+}
+
+export const WebhookRenderNotificationEventEnum = {
+    Completed: 'completed',
+    Failed: 'failed'
+} as const;
+
+export type WebhookRenderNotificationEventEnum = typeof WebhookRenderNotificationEventEnum[keyof typeof WebhookRenderNotificationEventEnum];
+export const WebhookRenderNotificationNotificationForEnum = {
+    Render: 'render'
+} as const;
+
+export type WebhookRenderNotificationNotificationForEnum = typeof WebhookRenderNotificationNotificationForEnum[keyof typeof WebhookRenderNotificationNotificationForEnum];
+
+/**
+ * Sent several times while the video renders.
+ * @export
+ * @interface WebhookRenderProgressNotification
+ */
+export interface WebhookRenderProgressNotification {
+    /**
+     * The same for every delivery of this notification: use it to skip repeats.
+     * @type {string}
+     * @memberof WebhookRenderProgressNotification
+     */
+    'eventId': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof WebhookRenderProgressNotification
+     */
+    'event': WebhookRenderProgressNotificationEventEnum;
+    /**
+     * The caption task.
+     * @type {string}
+     * @memberof WebhookRenderProgressNotification
+     */
+    'taskId': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof WebhookRenderProgressNotification
+     */
+    'notificationFor': WebhookRenderProgressNotificationNotificationForEnum;
+    /**
+     * The source video\'s file name.
+     * @type {string}
+     * @memberof WebhookRenderProgressNotification
+     */
+    'filename': string;
+    /**
+     * How far the render is, from 0 to 1.
+     * @type {number}
+     * @memberof WebhookRenderProgressNotification
+     */
+    'progress': number;
+}
+
+export const WebhookRenderProgressNotificationEventEnum = {
+    Rendering: 'rendering'
+} as const;
+
+export type WebhookRenderProgressNotificationEventEnum = typeof WebhookRenderProgressNotificationEventEnum[keyof typeof WebhookRenderProgressNotificationEventEnum];
+export const WebhookRenderProgressNotificationNotificationForEnum = {
+    RenderProgress: 'renderProgress'
+} as const;
+
+export type WebhookRenderProgressNotificationNotificationForEnum = typeof WebhookRenderProgressNotificationNotificationForEnum[keyof typeof WebhookRenderProgressNotificationNotificationForEnum];
+
+/**
+ * Sent when the transcript is ready (`transcriptionCompleted`) or the task failed.
+ * @export
+ * @interface WebhookTranscriptNotification
+ */
+export interface WebhookTranscriptNotification {
+    /**
+     * The same for every delivery of this notification: use it to skip repeats.
+     * @type {string}
+     * @memberof WebhookTranscriptNotification
+     */
+    'eventId': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof WebhookTranscriptNotification
+     */
+    'event': WebhookTranscriptNotificationEventEnum;
+    /**
+     * The caption task.
+     * @type {string}
+     * @memberof WebhookTranscriptNotification
+     */
+    'taskId': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof WebhookTranscriptNotification
+     */
+    'notificationFor': WebhookTranscriptNotificationNotificationForEnum;
+    /**
+     * The source video\'s file name.
+     * @type {string}
+     * @memberof WebhookTranscriptNotification
+     */
+    'filename': string;
+    /**
+     * The transcript as JSON. The link works for 60 minutes. Not set when there is no transcript.
+     * @type {string}
+     * @memberof WebhookTranscriptNotification
+     */
+    'transcriptUrl'?: string;
+}
+
+export const WebhookTranscriptNotificationEventEnum = {
+    TranscriptionCompleted: 'transcriptionCompleted',
+    Failed: 'failed'
+} as const;
+
+export type WebhookTranscriptNotificationEventEnum = typeof WebhookTranscriptNotificationEventEnum[keyof typeof WebhookTranscriptNotificationEventEnum];
+export const WebhookTranscriptNotificationNotificationForEnum = {
+    Transcript: 'transcript'
+} as const;
+
+export type WebhookTranscriptNotificationNotificationForEnum = typeof WebhookTranscriptNotificationNotificationForEnum[keyof typeof WebhookTranscriptNotificationNotificationForEnum];
+
 /**
  * 
  * @export
