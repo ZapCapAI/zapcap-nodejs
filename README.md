@@ -111,6 +111,40 @@ const { data: billing } = await zapcap.getBalance(); // { balance: "12.34" } in 
 const { data: usage } = await zapcap.getUsage("2026-12-01T00:00:00Z", "2027-01-01T00:00:00Z", "tag");
 ```
 
+## Webhooks
+
+Instead of polling, set `notification` on a task and ZapCap calls your endpoint when it is done. Check each call with `verifyWebhook`: it checks the `X-Signature` header against your webhook secret (from the [API key page](https://platform.zapcap.ai/dashboard/api-key)) and returns the notification, typed by `notificationFor`.
+
+```typescript
+import express from "express";
+import { verifyWebhook, WebhookVerificationError } from "zapcap";
+
+const app = express();
+
+// express.raw keeps the exact bytes ZapCap signed.
+app.post("/zapcap", express.raw({ type: "application/json" }), (req, res) => {
+  let event;
+  try {
+    event = verifyWebhook(req.body, req.headers, process.env.ZAPCAP_WEBHOOK_SECRET!);
+  } catch (err) {
+    if (err instanceof WebhookVerificationError) return res.sendStatus(401);
+    throw err;
+  }
+  res.sendStatus(200); // answer within 10 seconds, then do the work
+
+  if (event.notificationFor === "render" && event.event === "completed") {
+    console.log(event.taskId, event.renderUrl); // the link works for 60 minutes
+  }
+});
+```
+
+In a Next.js route handler (or Hono, or a Worker), pass the text body and the Fetch headers: `verifyWebhook(await request.text(), request.headers, secret)`.
+
+- Delivery is retried, up to 5 times, so skip an `eventId` you have already handled.
+- While you rotate the secret, pass both secrets: `verifyWebhook(body, headers, [newSecret, oldSecret])`. For 24 hours after a rotation, ZapCap also sends `X-Signature-Previous`, signed with the old secret.
+- `isValidSignature(body, secret, headers)` returns `true` or `false` instead of throwing. `computeSignature(body, secret)` gives the hex HMAC-SHA256 itself.
+- Payloads: [Webhooks guide](https://platform.zapcap.ai/docs/guides/webhooks/).
+
 ## Everything else
 
 `zapcap.api` holds the generated clients for every endpoint, for example multipart uploads (`zapcap.api.videos.createUpload` / `completeUpload`), your videos a page at a time (`zapcap.api.videos.listVideos(page, limit)`) and custom fonts (`zapcap.api.fonts`). All request and response types are exported:
@@ -136,7 +170,7 @@ import type { CreateVideoTaskRequestDto, GetVideoTaskResponseDto } from "zapcap"
 | `getUsage(from?, to?, groupBy?)` | `GET /usage` |
 | `helpers.waitForTask` / `pollForRender` / `pollForTranscript` / `waitForClips` | polling helpers |
 
-Polling is fine for scripts. For production, [webhooks](https://platform.zapcap.ai/docs/guides/webhooks/) tell you when a task is done.
+Polling is fine for scripts. For production, [webhooks](#webhooks) tell you when a task is done.
 
 ## Other ways to use ZapCap
 
@@ -151,6 +185,7 @@ Polling is fine for scripts. For production, [webhooks](https://platform.zapcap.
 - New exported types: `ListVideos200Response`, `ListVideosResponseDto`, `ListFonts200Response`, `ListFontsResponseDto`, `CompleteVideoUploadRequestDto`, `CompleteUploadPartDTO`, `CompleteVideoUploadResponseDto`.
 - New: `renderClip(videoId, clipTaskId, index, body)` renders a clip again with trims, cuts and layouts (`RenderClipRequestDto`, `RenderClipResponseDto`, `SourceRangeDto`, `EditSegmentDto`, `NormRectDto`, `PanPointDto`).
 - Every field now carries the API's description in its doc comment. The settings `editTask` returns in `current` are typed (`number | null`, `string | null`, `boolean | null`; they were `object | null`), and its `diff` values are `boolean | number | string`. Error bodies are typed as `ApiError`.
+- New: `verifyWebhook`, `isValidSignature` and `computeSignature` check that a webhook came from ZapCap (`X-Signature`, `X-Signature-Previous`, several secrets while you rotate). They take a Buffer, a string or parsed JSON, with Node or Fetch headers. Typed payloads: `WebhookPayload` (`TranscriptNotification`, `RenderNotification`, `RenderProgressNotification`, `ClipNotification`). Unit tests: `npm test`.
 - Two generated types were renamed: `TemplateDtoPreviews` is now `TemplatePreviewsDto`, and `GetVideoClipTaskResponseDtoStorageIds` is now `VideoClipTaskStorageIdsDto`. The old names are still exported as aliases.
 
 ## Changes in 1.1.0
