@@ -58,7 +58,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -150,7 +150,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -264,7 +264,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -355,7 +355,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -431,7 +431,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -532,7 +532,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -663,7 +663,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -774,7 +774,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -871,7 +871,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -961,7 +961,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1061,7 +1061,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1173,7 +1173,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1270,7 +1270,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1381,7 +1381,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1498,7 +1498,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1585,7 +1585,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1709,7 +1709,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1786,7 +1786,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1864,7 +1864,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1933,7 +1933,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1989,7 +1989,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2090,7 +2090,7 @@
             }
           },
           "403": {
-            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "description": "The `x-api-key` header is missing (`Missing API key...`) or is not a valid key (`Invalid API key...`), or the account cannot use the API. `message` says which, and what to do.",
             "content": {
               "application/json": {
                 "schema": {
