@@ -5,7 +5,7 @@
       "post": {
         "operationId": "uploadVideoByUrl",
         "summary": "Upload a video by URL",
-        "description": "Upload a video by URL. Mimetypes allowed: `video/mp4`, `video/quicktime`",
+        "description": "Add a video from a public link. ZapCap fetches the file and answers once it is stored, with `status` `uploaded`, so set a long client timeout. A direct link to the file is fastest. Which links work, and the errors: https://platform.zapcap.ai/docs/guides/uploading-videos/",
         "tags": [
           "videos"
         ],
@@ -14,6 +14,7 @@
             "name": "ttl",
             "required": false,
             "in": "query",
+            "description": "How long ZapCap keeps the uploaded video (tasks of the video take their own `ttl`): `1d`, `7d` or `30d`, then deletes it. Storage is charged for that time only. Without `ttl`, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/",
             "schema": {
               "enum": [
                 "1d",
@@ -26,7 +27,7 @@
         ],
         "requestBody": {
           "required": true,
-          "description": "URL of the video to upload. Mimetypes allowed: `video/mp4`, `video/quicktime`",
+          "description": "Public link to the video: a direct link to a video or audio file, or a page that plays the video, such as a YouTube link (much slower). The link must open without signing in.",
           "content": {
             "application/json": {
               "schema": {
@@ -37,11 +38,49 @@
         },
         "responses": {
           "201": {
-            "description": "Endpoint for uploading a video using a URL. You can use the generated `id` in the `POST /videos/{id}/task` endpoint to create a task",
+            "description": "The video is stored (`status` `uploaded`). Send its `id` as `videoId` to `POST /videos/{videoId}/task` to caption it, or to `POST /videos/{videoId}/clipTask` to cut it into clips.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CreateVideoResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`. `Insufficient Balance` means your API credit cannot pay for storing the video.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -58,7 +97,7 @@
       "post": {
         "operationId": "uploadVideo",
         "summary": "Upload a video",
-        "description": "Upload a video via multipart/form-data. Mimetypes allowed: `video/mp4`, `video/quicktime`.",
+        "description": "Upload a video or audio file as multipart/form-data, up to 5 GB. For large files, use the multipart upload (`POST /videos/upload`).",
         "tags": [
           "videos"
         ],
@@ -67,6 +106,7 @@
             "name": "ttl",
             "required": false,
             "in": "query",
+            "description": "How long ZapCap keeps the uploaded video (tasks of the video take their own `ttl`): `1d`, `7d` or `30d`, then deletes it. Storage is charged for that time only. Without `ttl`, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/",
             "schema": {
               "enum": [
                 "1d",
@@ -79,7 +119,7 @@
         ],
         "requestBody": {
           "required": true,
-          "description": "Video to upload. Mimetypes allowed: `video/mp4`, `video/quicktime`",
+          "description": "The file to upload: a video, such as MP4 or MOV, or an audio file, such as MP3 or WAV, for a caption overlay. Up to 5 GB.",
           "content": {
             "multipart/form-data": {
               "schema": {
@@ -90,11 +130,49 @@
         },
         "responses": {
           "201": {
-            "description": "Endpoint for uploading a video. You can use the generated `id` in the `POST /videos/{id}/task` endpoint to create a task",
+            "description": "The video is stored (`status` `uploaded`). Send its `id` as `videoId` to `POST /videos/{videoId}/task` to caption it, or to `POST /videos/{videoId}/clipTask` to cut it into clips.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CreateVideoResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`. `Insufficient Balance` means your API credit cannot pay for storing the video.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -140,7 +218,7 @@
         ],
         "responses": {
           "200": {
-            "description": "One page of videos",
+            "description": "One page of your videos in `data`; `totalCount` is how many you have in all.",
             "content": {
               "application/json": {
                 "schema": {
@@ -174,6 +252,44 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -196,6 +312,7 @@
             "name": "ttl",
             "required": false,
             "in": "query",
+            "description": "How long ZapCap keeps the uploaded video (tasks of the video take their own `ttl`): `1d`, `7d` or `30d`, then deletes it. Storage is charged for that time only. Without `ttl`, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/",
             "schema": {
               "enum": [
                 "1d",
@@ -218,11 +335,49 @@
         },
         "responses": {
           "201": {
-            "description": "Used for initiating a multipart upload. Each chunk must be >= 5mb except the last chunk.",
+            "description": "The upload is open. PUT each part to its URL in `urls`, in order, keep the `ETag` header of each answer, then call `POST /videos/upload/complete` with `uploadId`, `videoId` and the ETags.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CreateVideoUploadResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -264,6 +419,44 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`. `Insufficient Balance` means your API credit cannot pay for storing the video.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -287,13 +480,16 @@
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The video `id` returned by `POST /videos/url` or `POST /videos`, or the `videoId` returned by `POST /videos/upload`."
           },
           {
             "name": "ttl",
             "required": false,
             "in": "query",
+            "description": "How long ZapCap keeps this task's transcript and rendered video: `1d`, `7d` or `30d`, then deletes it. Storage is charged for that time only. Without `ttl`, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/",
             "schema": {
               "enum": [
                 "1d",
@@ -316,11 +512,59 @@
         },
         "responses": {
           "201": {
-            "description": "Create a task for a video. This task will be processed asynchronously You can use the `GET /videos/{videoId}/task/{id}` endpoint to poll for the status.\nVideo id in request parameter is from the response of `POST /videos` or `POST /videos/url`",
+            "description": "The task was created and runs in the background. Poll `GET /videos/{videoId}/task/{id}` with `taskId` as `id`, or wait for the webhook set in `notification`.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CreateVideoTaskResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No video or task with that id on your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -347,21 +591,26 @@
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The video `id` returned by `POST /videos/url` or `POST /videos`, or the `videoId` returned by `POST /videos/upload`."
           },
           {
             "name": "taskId",
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The task id: `taskId` from `POST /videos/{videoId}/task` or `POST /videos/{videoId}/tasks/{taskId}/edit`, or a task `id` from `POST /videos/{videoId}/tasks/translations`."
           },
           {
             "name": "ttl",
             "required": false,
             "in": "query",
+            "description": "How long ZapCap keeps the new task's transcript and rendered video: `1d`, `7d` or `30d`, then deletes it. Storage is charged for that time only. Without `ttl`, the new task gets the original task's `ttl`. More: https://platform.zapcap.ai/docs/guides/ttl/",
             "schema": {
               "enum": [
                 "1d",
@@ -402,6 +651,54 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No video or task with that id on your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: the rate limit below, or too many plain-words edits (`message`) in a short time. Try again later.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -425,13 +722,16 @@
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The video `id` returned by `POST /videos/url` or `POST /videos`, or the `videoId` returned by `POST /videos/upload`."
           },
           {
             "name": "ttl",
             "required": false,
             "in": "query",
+            "description": "How long ZapCap keeps each new task's transcript and rendered video: `1d`, `7d` or `30d`, then deletes it. Storage is charged for that time only. Without `ttl`, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/",
             "schema": {
               "enum": [
                 "1d",
@@ -454,11 +754,59 @@
         },
         "responses": {
           "201": {
-            "description": "Caption one video in several languages with one request. Creates one task\nper `translateTo` language, each processed, billed and (with\n`notification`) reported by webhook exactly like a separate\n`POST /videos/{videoId}/task` with that `translateTo`. Poll each\nreturned `taskId` with `GET /videos/{videoId}/task/{id}`.",
+            "description": "One task per language in `tasks`: poll each with `GET /videos/{videoId}/task/{id}`. Languages in `notCreated` were not created; send them again.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CreateVideoTranslationTasksResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No video or task with that id on your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -485,25 +833,77 @@
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The video `id` returned by `POST /videos/url` or `POST /videos`, or the `videoId` returned by `POST /videos/upload`."
           },
           {
             "name": "id",
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The task id: `taskId` from `POST /videos/{videoId}/task` or `POST /videos/{videoId}/tasks/{taskId}/edit`, or a task `id` from `POST /videos/{videoId}/tasks/translations`."
           }
         ],
         "responses": {
           "200": {
-            "description": "Get the status of a video task initiated by `POST /videos/{videoId}/task`",
+            "description": "The task's `status`. Once it is `completed`, `downloadUrl` links to the captioned video and `transcript` to its transcript, each for one hour (call again for fresh links). A `failed` task has `error`.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GetVideoTaskResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No video or task with that id on your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -530,21 +930,73 @@
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The video `id` returned by `POST /videos/url` or `POST /videos`, or the `videoId` returned by `POST /videos/upload`."
           },
           {
             "name": "id",
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The task id: `taskId` from `POST /videos/{videoId}/task` or `POST /videos/{videoId}/tasks/{taskId}/edit`, or a task `id` from `POST /videos/{videoId}/tasks/translations`."
           }
         ],
         "responses": {
           "204": {
-            "description": "Approves the transcription for a specific video task.\nThis action marks the transcription as reviewed and accepted,\nallowing the task to proceed to the next processing stage.\nA successful operation returns no content, indicating the approval has been\nrecorded, and the task is now queued for further processing according to its workflow."
+            "description": "The transcript is approved and the task goes on to render."
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No video or task with that id on your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -568,21 +1020,25 @@
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The video `id` returned by `POST /videos/url` or `POST /videos`, or the `videoId` returned by `POST /videos/upload`."
           },
           {
             "name": "id",
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The task id: `taskId` from `POST /videos/{videoId}/task` or `POST /videos/{videoId}/tasks/{taskId}/edit`, or a task `id` from `POST /videos/{videoId}/tasks/translations`."
           }
         ],
         "responses": {
           "200": {
-            "description": "Download the transcript",
+            "description": "The transcript: one entry per word, with its `text` and its `start_time` and `end_time` in seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -590,6 +1046,54 @@
                   "items": {
                     "$ref": "#/components/schemas/WordEntryDto"
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No video or task with that id on your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -614,16 +1118,20 @@
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The video `id` returned by `POST /videos/url` or `POST /videos`, or the `videoId` returned by `POST /videos/upload`."
           },
           {
             "name": "id",
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The task id: `taskId` from `POST /videos/{videoId}/task` or `POST /videos/{videoId}/tasks/{taskId}/edit`, or a task `id` from `POST /videos/{videoId}/tasks/translations`."
           }
         ],
         "requestBody": {
@@ -642,7 +1150,7 @@
         },
         "responses": {
           "200": {
-            "description": "Update the transcript",
+            "description": "The transcript as saved, one entry per word (`text`, `start_time`, `end_time`). A task waiting for approval renders once you call `POST /videos/{videoId}/task/{id}/approve-transcript`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -650,6 +1158,54 @@
                   "items": {
                     "$ref": "#/components/schemas/WordEntryDto"
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No video or task with that id on your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -676,25 +1232,77 @@
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The video `id` returned by `POST /videos/url` or `POST /videos`, or the `videoId` returned by `POST /videos/upload`."
           },
           {
             "name": "id",
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The clip task id: `taskId` from `POST /videos/{videoId}/clipTask`."
           }
         ],
         "responses": {
           "200": {
-            "description": "Get the status of a video clip task initiated by `POST /videos/{videoId}/clipTask`",
+            "description": "The clip task's `status` and, once it is `completed`, its `clips`. A `failed` task has `error`.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GetVideoClipTaskResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No video or task with that id on your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -721,13 +1329,16 @@
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The video `id` returned by `POST /videos/url` or `POST /videos`, or the `videoId` returned by `POST /videos/upload`."
           },
           {
             "name": "ttl",
             "required": false,
             "in": "query",
+            "description": "How long ZapCap keeps this clip task's clips and their renders: `1d`, `7d` or `30d`, then deletes it. Storage is charged for that time only. Without `ttl`, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/",
             "schema": {
               "enum": [
                 "1d",
@@ -750,11 +1361,176 @@
         },
         "responses": {
           "201": {
-            "description": "Create a clip task for a video. This task will be processed asynchronously You can use the `GET /videos/{videoId}/clipTask/{id}` endpoint to poll for the status.\nVideo id in request parameter is from the response of `POST /videos` or `POST /videos/url`",
+            "description": "The clip task was created and runs in the background. Poll `GET /videos/{videoId}/clipTask/{id}` with `taskId` as `id`, or wait for the webhook set in `notification`.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CreateVideoTaskResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No video or task with that id on your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "API_KEY": []
+          }
+        ]
+      }
+    },
+    "/videos/{videoId}/clipTask/{id}/clips/{index}/render": {
+      "post": {
+        "operationId": "renderClip",
+        "summary": "Render a clip with edits",
+        "description": "Render one clip of a completed clips_metadata task again, with trims, cuts and per-shot layouts (fill, fit, split). `index` is the clip's 0-based place in `clips`. An empty body is refused: to render the clip as picked, send only `templateId`.",
+        "tags": [
+          "videos"
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The video `id` returned by `POST /videos/url` or `POST /videos`, or the `videoId` returned by `POST /videos/upload`."
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The clip task id: `taskId` from `POST /videos/{videoId}/clipTask`."
+          },
+          {
+            "name": "index",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "The clip's 0-based place in `clips` of `GET /videos/{videoId}/clipTask/{id}`."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenderClipRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new render was created. Poll it with `GET /videos/{videoId}/task/{id}`, using the returned `videoId` and `taskId`, or poll the clip task, whose clip now points at this render.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenderClipResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No video or task with that id on your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -789,7 +1565,7 @@
         },
         "responses": {
           "201": {
-            "description": "Font uploaded successfully",
+            "description": "The font is stored. Send its `id` as `renderOptions.styleOptions.fontId` when you create a task.",
             "content": {
               "application/json": {
                 "schema": {
@@ -799,10 +1575,52 @@
             }
           },
           "400": {
-            "description": "Invalid file format or subscription limit exceeded"
+            "description": "Invalid file format or subscription limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           },
           "413": {
-            "description": "Font file too large (max 50MB)"
+            "description": "Font file too large (max 50MB)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -845,7 +1663,7 @@
         ],
         "responses": {
           "200": {
-            "description": "List of fonts retrieved successfully",
+            "description": "One page of your fonts in `data`; `totalCount` is how many you have in all.",
             "content": {
               "application/json": {
                 "schema": {
@@ -879,6 +1697,44 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -902,13 +1758,15 @@
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The font `id` from `POST /fonts` or `GET /fonts`."
           }
         ],
         "responses": {
           "200": {
-            "description": "Font details retrieved successfully",
+            "description": "The font, with the `id` to send as `renderOptions.styleOptions.fontId`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -917,8 +1775,53 @@
               }
             }
           },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "404": {
-            "description": "Font not found"
+            "description": "Font not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -940,16 +1843,63 @@
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The font `id` from `POST /fonts` or `GET /fonts`."
           }
         ],
         "responses": {
           "204": {
-            "description": "Font deleted successfully"
+            "description": "The font was deleted."
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           },
           "404": {
-            "description": "Font not found"
+            "description": "Font not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -970,7 +1920,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "1. Choose the template `id` from the response you wish to add to your video.\n2. Supply the chosen `id` in the `templateId` field of the Create Task endpint.",
+            "description": "The templates you can use. Send a template's `id` as `templateId` when you create a task; `previews` shows how it looks.",
             "content": {
               "application/json": {
                 "schema": {
@@ -978,6 +1928,34 @@
                   "items": {
                     "$ref": "#/components/schemas/TemplateDto"
                   }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -1001,11 +1979,39 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Current account balance",
+            "description": "Your API credit in `balance`: US dollars, as a string (parse it before doing arithmetic).",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserBillingResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Every response carries `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds until the window resets).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -1064,11 +2070,59 @@
         ],
         "responses": {
           "200": {
-            "description": "Usage of your own account's video tasks, optionally split by the `tag`\nyou set when creating each task.",
+            "description": "The report for the window from `from` to `to`: `data` has one total row, or one row per `tag` with `groupBy=tag`.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UsageReportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid: `message` lists each problem, for example `templateId Invalid uuid`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `x-api-key` header is missing or is not a valid key (`Forbidden resource`), or the account cannot use the API: the message then says why and which plans include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: the rate limit below, or too many usage reports running at that moment. Try again in a few seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The report took longer than 15 seconds. Ask for a shorter window.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -1133,7 +2187,9 @@
         "type": "object",
         "properties": {
           "url": {
-            "type": "string"
+            "type": "string",
+            "description": "Public link to the video: a direct link to a video or audio file, or a page that plays the video, such as a YouTube link (much slower). It must open without signing in.",
+            "example": "https://example.com/video.mp4"
           }
         },
         "required": [
@@ -1162,7 +2218,8 @@
             "example": "cd97a23f-6c6d-4af7-ad66-b04ed4bb1c5e"
           },
           "storageId": {
-            "type": "string"
+            "type": "string",
+            "description": "ZapCap's storage key for the uploaded file, for support requests.\nOther calls take the video id."
           }
         },
         "required": [
@@ -1176,7 +2233,8 @@
         "properties": {
           "file": {
             "type": "string",
-            "format": "binary"
+            "format": "binary",
+            "description": "The video, such as MP4 or MOV, or an audio file, such as MP3 or WAV, up to 5 GB."
           }
         },
         "required": [
@@ -1200,6 +2258,7 @@
         "type": "object",
         "properties": {
           "uploadParts": {
+            "description": "The parts you will upload, in order, each with its size. The response\nhas one upload URL per part, in the same order.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UploadPartsDto"
@@ -1235,7 +2294,8 @@
             }
           },
           "storageId": {
-            "type": "string"
+            "type": "string",
+            "description": "ZapCap's storage key for the uploaded file, for support requests.\nOther calls take the video id."
           }
         },
         "required": [
@@ -1697,7 +2757,7 @@
           },
           "watermark": {
             "type": "boolean",
-            "description": "When `true`, the render carries the ZapCap watermark. It can only add a\nwatermark: `false` or leaving it out never removes the free-trial\nwatermark. Default is false.\n@default false"
+            "description": "When `true`, the render carries the ZapCap watermark. It can only add a\nwatermark: `false` or leaving it out never removes a watermark that\nZapCap adds on its own. Default is false.\n@default false"
           }
         }
       },
@@ -1906,7 +2966,7 @@
             ]
           },
           "notification": {
-            "description": "Configure notifications on task status change. Refer to the [docs](https://platform.zapcap.ai/docs/webhooks/) for a complete overview.",
+            "description": "Configure notifications on task status change. Refer to the [docs](https://platform.zapcap.ai/docs/guides/webhooks/) for a complete overview.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/NotificationDto"
@@ -2185,16 +3245,36 @@
         "type": "object",
         "properties": {
           "from": {
-            "type": "object",
             "description": "The value the original renders with now (null = not known).",
             "example": 10,
-            "nullable": true
+            "nullable": true,
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
           },
           "to": {
-            "type": "object",
             "description": "The new value.",
             "example": 8,
-            "nullable": true
+            "nullable": true,
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
           },
           "path": {
             "type": "string",
@@ -2212,16 +3292,36 @@
         "type": "object",
         "properties": {
           "from": {
-            "type": "object",
             "description": "The value the original renders with now (null = not known).",
             "example": 10,
-            "nullable": true
+            "nullable": true,
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
           },
           "to": {
-            "type": "object",
             "description": "The new value.",
             "example": 8,
-            "nullable": true
+            "nullable": true,
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
           },
           "path": {
             "type": "string",
@@ -2244,30 +3344,33 @@
         "type": "object",
         "properties": {
           "top": {
-            "type": "object",
+            "type": "number",
             "nullable": true,
             "description": "% from the top of the frame (smaller = higher).",
             "example": 75
           },
           "fontSize": {
-            "type": "object",
+            "type": "number",
             "nullable": true,
             "description": "Font size.",
             "example": 10
           },
           "fontColor": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "description": "Text colour.",
             "example": "#ffffff"
           },
           "fontUppercase": {
-            "type": "object",
-            "nullable": true
+            "type": "boolean",
+            "nullable": true,
+            "description": "Whether the captions are in capitals."
           },
           "strokeColor": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "description": "Outline colour.",
+            "example": "#000000"
           }
         },
         "required": [
@@ -2282,28 +3385,34 @@
         "type": "object",
         "properties": {
           "emoji": {
-            "type": "object",
-            "nullable": true
+            "type": "boolean",
+            "nullable": true,
+            "description": "Whether emojis are added to the captions."
           },
           "emojiAnimation": {
-            "type": "object",
-            "nullable": true
+            "type": "boolean",
+            "nullable": true,
+            "description": "Whether the emojis are animated."
           },
           "emphasizeKeywords": {
-            "type": "object",
-            "nullable": true
+            "type": "boolean",
+            "nullable": true,
+            "description": "Whether keywords are highlighted."
           },
           "animation": {
-            "type": "object",
-            "nullable": true
+            "type": "boolean",
+            "nullable": true,
+            "description": "Whether the captions are animated."
           },
           "punctuation": {
-            "type": "object",
-            "nullable": true
+            "type": "boolean",
+            "nullable": true,
+            "description": "Whether the captions show punctuation."
           },
           "displayWords": {
-            "type": "object",
-            "nullable": true
+            "type": "number",
+            "nullable": true,
+            "description": "About how many words are shown at a time."
           }
         },
         "required": [
@@ -2319,16 +3428,19 @@
         "type": "object",
         "properties": {
           "randomColourOne": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "description": "First highlight colour."
           },
           "randomColourTwo": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "description": "Second highlight colour."
           },
           "randomColourThree": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "description": "Third highlight colour."
           }
         },
         "required": [
@@ -2360,8 +3472,9 @@
         "type": "object",
         "properties": {
           "brollPercent": {
-            "type": "object",
-            "nullable": true
+            "type": "number",
+            "nullable": true,
+            "description": "How much of the video gets automatic b-roll, 0-100 (0 = none)."
           }
         },
         "required": [
@@ -2383,8 +3496,9 @@
         "type": "object",
         "properties": {
           "silenceRemoval": {
-            "type": "object",
-            "nullable": true
+            "type": "number",
+            "nullable": true,
+            "description": "Silence removal, 0-1: the lower, the shorter the gaps between words."
           }
         },
         "required": [
@@ -2396,6 +3510,7 @@
         "properties": {
           "aspectRatio": {
             "nullable": true,
+            "description": "Aspect ratio of the output: `original` or a preset such as `9:16`.",
             "enum": [
               "original",
               "9:16",
@@ -2407,6 +3522,7 @@
           },
           "fit": {
             "nullable": true,
+            "description": "`cover` fills the frame and crops the rest; `contain` shows the whole\nvideo over a blurred copy of itself.",
             "enum": [
               "cover",
               "contain"
@@ -2414,8 +3530,9 @@
             "type": "string"
           },
           "fitPosition": {
-            "type": "object",
-            "nullable": true
+            "type": "number",
+            "nullable": true,
+            "description": "Where a `cover` crop sits on the cropped axis, 0-100 (50 = centre)."
           }
         },
         "required": [
@@ -2428,15 +3545,17 @@
         "type": "object",
         "properties": {
           "templateId": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "description": "The template the task renders with."
           },
           "templateName": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "description": "That template's name."
           },
           "language": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "description": "Language of the captions (`translateTo` of the task, else `language`).",
             "example": "en"
@@ -2522,7 +3641,7 @@
         "properties": {
           "taskId": {
             "type": "string",
-            "description": "The NEW task (poll it with `GET /videos/{videoId}/task/{taskId}`).",
+            "description": "The NEW task (poll it with `GET /videos/{videoId}/task/{id}`).",
             "example": "54abe67d-be14-4c78-800b-01d12bcfaaa6"
           },
           "editedFromTaskId": {
@@ -2642,7 +3761,7 @@
             ]
           },
           "notification": {
-            "description": "Configure notifications on task status change. Refer to the [docs](https://platform.zapcap.ai/docs/webhooks/) for a complete overview.",
+            "description": "Configure notifications on task status change. Refer to the [docs](https://platform.zapcap.ai/docs/guides/webhooks/) for a complete overview.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/NotificationDto"
@@ -2738,20 +3857,80 @@
           "failed"
         ]
       },
+      "VideoTaskStorageIdsDto": {
+        "type": "object",
+        "properties": {
+          "original": {
+            "type": "string",
+            "nullable": true,
+            "description": "The uploaded video."
+          },
+          "dubbed": {
+            "type": "string",
+            "nullable": true,
+            "description": "The dubbed video of a dubbing or Localise MAX task, else null."
+          },
+          "transcript": {
+            "type": "string",
+            "nullable": true,
+            "description": "The transcript, or null until it is ready."
+          },
+          "render": {
+            "type": "string",
+            "nullable": true,
+            "description": "The rendered video, or null until it is ready."
+          }
+        },
+        "required": [
+          "original",
+          "dubbed",
+          "transcript",
+          "render"
+        ]
+      },
+      "VideoTaskVideoDto": {
+        "type": "object",
+        "properties": {
+          "duration": {
+            "type": "number",
+            "description": "Length in seconds.",
+            "example": 69.1
+          },
+          "width": {
+            "type": "number",
+            "description": "Width in pixels.",
+            "example": 1080
+          },
+          "height": {
+            "type": "number",
+            "description": "Height in pixels.",
+            "example": 1920
+          }
+        },
+        "required": [
+          "duration",
+          "width",
+          "height"
+        ]
+      },
       "BrollOption": {
         "type": "object",
         "properties": {
           "keyword": {
-            "type": "string"
+            "type": "string",
+            "description": "The word the automatic b-roll was chosen for. Not set for `customBrolls`."
           },
           "preview": {
-            "type": "string"
+            "type": "string",
+            "description": "Link to the b-roll clip."
           },
           "startTime": {
-            "type": "number"
+            "type": "number",
+            "description": "Second of the video where the b-roll starts."
           },
           "endTime": {
-            "type": "number"
+            "type": "number",
+            "description": "Second of the video where the b-roll ends."
           }
         },
         "required": [
@@ -2767,8 +3946,27 @@
             "example": "completed",
             "$ref": "#/components/schemas/VideoTaskStatusEnum"
           },
+          "storageIds": {
+            "nullable": true,
+            "description": "ZapCap's storage keys of the task's files, for support requests. To get\nthe files, use `downloadUrl` and `transcript`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VideoTaskStorageIdsDto"
+              }
+            ]
+          },
+          "video": {
+            "nullable": true,
+            "description": "The source video's length in seconds and size in pixels, or null until\nthe video has been probed. A task that transcribes probes it before\ntranscription completes; a task given its transcript is probed only once\nthe transcript is approved.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VideoTaskVideoDto"
+              }
+            ]
+          },
           "id": {
             "type": "string",
+            "description": "The task id.",
             "example": "54abe67d-be14-4c78-800b-01d12bcfaaa6"
           },
           "transcript": {
@@ -2789,33 +3987,6 @@
             "nullable": true,
             "description": "Url to download the final file. Link is valid for 1 hour"
           },
-          "storageIds": {
-            "type": "object",
-            "properties": {
-              "original": {
-                "type": "string",
-                "nullable": true
-              },
-              "dubbed": {
-                "type": "string",
-                "nullable": true
-              },
-              "transcript": {
-                "type": "string",
-                "nullable": true
-              },
-              "render": {
-                "type": "string",
-                "nullable": true
-              }
-            },
-            "required": [
-              "original",
-              "dubbed",
-              "transcript",
-              "render"
-            ]
-          },
           "transcriptApproved": {
             "type": "boolean",
             "description": "Whether the transcript has been approved."
@@ -2826,25 +3997,6 @@
             "description": "The `tag` the task was created with, or null.",
             "example": "brand-acme"
           },
-          "video": {
-            "type": "object",
-            "properties": {
-              "duration": {
-                "type": "number"
-              },
-              "width": {
-                "type": "number"
-              },
-              "height": {
-                "type": "number"
-              }
-            },
-            "required": [
-              "duration",
-              "width",
-              "height"
-            ]
-          },
           "error": {
             "type": "string",
             "description": "Error description"
@@ -2852,12 +4004,11 @@
         },
         "required": [
           "status",
+          "storageIds",
           "id",
           "transcript",
           "brolls",
-          "downloadUrl",
-          "storageIds",
-          "video"
+          "downloadUrl"
         ]
       },
       "WordEntryDto": {
@@ -2929,6 +4080,23 @@
           "clipped"
         ]
       },
+      "VideoClipTaskStorageIdsDto": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "description": "The clip metadata file."
+          },
+          "transcript": {
+            "type": "string",
+            "description": "The transcript."
+          },
+          "original": {
+            "type": "string",
+            "description": "The uploaded video."
+          }
+        }
+      },
       "GetVideoClipTaskResponseDto": {
         "type": "object",
         "properties": {
@@ -2936,27 +4104,26 @@
             "example": "completed",
             "$ref": "#/components/schemas/VideoClipTaskStatusEnum"
           },
+          "clips": {
+            "type": "array",
+            "description": "Array of clips. In `clips_metadata` mode, best first; with `render` each\nclip carries `render`: its caption task (`taskId`, `videoId`), `status`,\n`layout` (`crop` or `split`) and, once `completed`, `downloadUrl`.",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "id": {
             "type": "string",
+            "description": "The clip task id.",
             "example": "54abe67d-be14-4c78-800b-01d12bcfaaa6"
           },
-          "clips": {
-            "type": "object",
-            "description": "Array of clips. In `clips_metadata` mode, best first; with `render` each\nclip carries `render`: its caption task (`taskId`, `videoId`), `status`,\n`layout` (`crop` or `split`) and, once `completed`, `downloadUrl`."
-          },
           "storageIds": {
-            "type": "object",
-            "properties": {
-              "metadata": {
-                "type": "string"
-              },
-              "transcript": {
-                "type": "string"
-              },
-              "original": {
-                "type": "string"
+            "description": "ZapCap's storage keys of the clip task's files, for support requests\n(`clips_metadata` tasks).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VideoClipTaskStorageIdsDto"
               }
-            }
+            ]
           },
           "error": {
             "type": "string",
@@ -2965,9 +4132,8 @@
         },
         "required": [
           "status",
-          "id",
           "clips",
-          "storageIds"
+          "id"
         ]
       },
       "ClipSourceRangeDto": {
@@ -2975,10 +4141,12 @@
         "properties": {
           "start": {
             "type": "number",
+            "description": "Second of the video where the range starts.",
             "example": 0
           },
           "end": {
             "type": "number",
+            "description": "Second of the video where the range ends.",
             "example": 1800
           }
         },
@@ -3011,18 +4179,20 @@
       "CreateVideoClipTaskRequestDto": {
         "type": "object",
         "properties": {
-          "maxClips": {
-            "type": "number",
-            "description": "Maximum number of clips that can be returned.\nNote: Number of clips returned can be less than the specified value\nMust be >= 1 && <= 5, or <= 20 with clipExtractMode `clips_metadata`\nYou will only be charged based on the number of clips returned, not the value of maxClips"
-          },
           "durationRange": {
-            "type": "string",
+            "description": "How long each clip is: `lt_30s` under 30 seconds, `gte_30s_lt_60s` 30 to\n60 seconds, `gte_60s_lt_90s` 60 to 90 seconds, `gte_90s_lt_180s` 90\nseconds to 3 minutes. The price per clip depends on it.",
             "enum": [
               "lt_30s",
               "gte_30s_lt_60s",
               "gte_60s_lt_90s",
               "gte_90s_lt_180s"
-            ]
+            ],
+            "type": "string",
+            "example": "gte_30s_lt_60s"
+          },
+          "maxClips": {
+            "type": "number",
+            "description": "Maximum number of clips that can be returned.\nNote: Number of clips returned can be less than the specified value\nMust be >= 1 && <= 5, or <= 20 with clipExtractMode `clips_metadata`\nYou will only be charged based on the number of clips returned, not the value of maxClips"
           },
           "clipExtractMode": {
             "type": "string",
@@ -3075,9 +4245,190 @@
           }
         },
         "required": [
-          "maxClips",
           "durationRange",
+          "maxClips",
           "clipExtractMode"
+        ]
+      },
+      "SourceRangeDto": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "number",
+            "description": "Second of the source video where the range starts.",
+            "example": 732.1
+          },
+          "end": {
+            "type": "number",
+            "description": "Second of the source video where the range ends.",
+            "example": 773.2
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ]
+      },
+      "NormRectDto": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "description": "Left edge, as a fraction of the frame's width (0 to 1).",
+            "example": 0.3
+          },
+          "y": {
+            "type": "number",
+            "description": "Top edge, as a fraction of the frame's height (0 to 1).",
+            "example": 0
+          },
+          "w": {
+            "type": "number",
+            "description": "Width, as a fraction of the frame's width (above 0, up to 1).",
+            "example": 0.32
+          },
+          "h": {
+            "type": "number",
+            "description": "Height, as a fraction of the frame's height (above 0, up to 1).",
+            "example": 1
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "w",
+          "h"
+        ]
+      },
+      "PanPointDto": {
+        "type": "object",
+        "properties": {
+          "t": {
+            "type": "number",
+            "description": "Seconds from the segment's start.",
+            "example": 0
+          },
+          "x": {
+            "type": "number",
+            "description": "The crop's left edge at `t`, as a fraction of the frame's width (0 to 1).",
+            "example": 0.3
+          }
+        },
+        "required": [
+          "t",
+          "x"
+        ]
+      },
+      "EditSegmentDto": {
+        "type": "object",
+        "properties": {
+          "layout": {
+            "type": "string",
+            "enum": [
+              "fill",
+              "fit",
+              "split"
+            ],
+            "example": "fill",
+            "description": "`fill` (a 9:16 crop that can pan), `fit` (the whole frame over a blurred or black background) or `split` (two people stacked)."
+          },
+          "background": {
+            "type": "string",
+            "enum": [
+              "blur",
+              "black"
+            ],
+            "description": "`fit` only. Default `blur`."
+          },
+          "start": {
+            "type": "number",
+            "description": "Second of the source video where this layout starts.",
+            "example": 732.1
+          },
+          "end": {
+            "type": "number",
+            "description": "Second of the source video where this layout ends.",
+            "example": 745
+          },
+          "crop": {
+            "description": "`fill` only.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NormRectDto"
+              }
+            ]
+          },
+          "path": {
+            "description": "`fill` only: at least 2 points.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanPointDto"
+            }
+          },
+          "top": {
+            "description": "`split` only.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NormRectDto"
+              }
+            ]
+          },
+          "bottom": {
+            "description": "`split` only.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NormRectDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "layout",
+          "start",
+          "end"
+        ]
+      },
+      "RenderClipRequestDto": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "description": "Template `id` for the captions. Defaults to the clip task's\n`render.templateId`; required when the clip task had no `render`.",
+            "example": "a51c5222-47a7-4c37-b052-7b9853d66bf6"
+          },
+          "ranges": {
+            "description": "The stretches of the source video to keep, in order: trim the clip's\nstart or end, or cut a middle part out. Defaults to the clip as picked.\nAt most 20 ranges and 300 seconds in all.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceRangeDto"
+            }
+          },
+          "segments": {
+            "description": "The layout of any part of the kept ranges; any second no segment covers\nkeeps the automatic framing. Start from the `reframe.segments` of the\nclip's last render to change only some shots.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditSegmentDto"
+            }
+          }
+        }
+      },
+      "RenderClipResponseDto": {
+        "type": "object",
+        "properties": {
+          "videoId": {
+            "type": "string",
+            "description": "The new render's video, and its caption task (poll it with Get Video Task,\nor the clip task, whose clip now points at this render).",
+            "example": "8d0c7e2e-4f0a-4a59-a5b4-3e3c6b1f2a90"
+          },
+          "taskId": {
+            "type": "string",
+            "description": "The new render's caption task: poll it with\n`GET /videos/{videoId}/task/{id}`, using this response's `videoId`.",
+            "example": "54abe67d-be14-4c78-800b-01d12bcfaaa6"
+          }
+        },
+        "required": [
+          "videoId",
+          "taskId"
         ]
       },
       "FontUploadRequestDto": {
@@ -3211,11 +4562,31 @@
           "createdAt"
         ]
       },
+      "TemplatePreviewsDto": {
+        "type": "object",
+        "properties": {
+          "previewMp4": {
+            "type": "string",
+            "description": "URL to the preview mp4 of the template. The video is a 1 second preview of the template.",
+            "example": "https://cdn.zapcap.ai/templates/7b946549-ae16-4085-9dd3-c20c82504daa.mp4"
+          },
+          "previewGif": {
+            "type": "string",
+            "description": "URL to the preview gif of the template. The video is a 1 second preview of the template.",
+            "example": "https://cdn.zapcap.ai/template-gifs/7b946549-ae16-4085-9dd3-c20c82504daa.gif"
+          }
+        },
+        "required": [
+          "previewMp4",
+          "previewGif"
+        ]
+      },
       "TemplateDto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
+            "description": "The template id: send it as `templateId`.",
             "example": "a51c5222-47a7-4c37-b052-7b9853d66bf6"
           },
           "categories": {
@@ -3237,18 +4608,11 @@
             "deprecated": true
           },
           "previews": {
-            "type": "object",
-            "properties": {
-              "previewMp4": {
-                "type": "string"
-              },
-              "previewGif": {
-                "type": "string"
+            "description": "Previews in different formats. GIF and MP4 previews currently provided.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TemplatePreviewsDto"
               }
-            },
-            "required": [
-              "previewMp4",
-              "previewGif"
             ]
           }
         },
@@ -3314,14 +4678,17 @@
         "properties": {
           "from": {
             "type": "string",
+            "description": "Start of the window (inclusive), in UTC.",
             "example": "2026-12-01T00:00:00.000Z"
           },
           "to": {
             "type": "string",
+            "description": "End of the window (exclusive), in UTC.",
             "example": "2027-01-01T00:00:00.000Z"
           },
           "currency": {
             "type": "string",
+            "description": "Currency of every amount: always `USD`.",
             "example": "USD"
           },
           "truncated": {
@@ -3344,6 +4711,42 @@
           "truncated",
           "data"
         ]
+      },
+      "ApiError": {
+        "type": "object",
+        "required": [
+          "statusCode",
+          "message"
+        ],
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "description": "The HTTP status code again.",
+            "example": 400
+          },
+          "message": {
+            "description": "What went wrong. Invalid input gives a list with one entry per problem.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "example": [
+              "templateId Invalid uuid"
+            ]
+          },
+          "error": {
+            "type": "string",
+            "description": "The HTTP status text, such as `Bad Request`. Not always sent.",
+            "example": "Bad Request"
+          }
+        }
       }
     }
   },

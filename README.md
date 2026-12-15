@@ -130,6 +130,7 @@ import type { CreateVideoTaskRequestDto, GetVideoTaskResponseDto } from "zapcap"
 | `getVideoTask(videoId, taskId)` | `GET /videos/{videoId}/task/{taskId}` |
 | `getTranscript` / `updateTranscript` / `approveTranscript` | `/videos/{videoId}/task/{taskId}/transcript`, `/approve-transcript` |
 | `createClipTask(videoId, body, ttl?)` / `getClipTask(videoId, clipTaskId)` | `/videos/{videoId}/clipTask` |
+| `renderClip(videoId, clipTaskId, index, body)` | `POST /videos/{videoId}/clipTask/{id}/clips/{index}/render` |
 | `getTemplates()` | `GET /templates` |
 | `getBalance()` | `GET /user-billing` |
 | `getUsage(from?, to?, groupBy?)` | `GET /usage` |
@@ -148,6 +149,9 @@ Polling is fine for scripts. For production, [webhooks](https://platform.zapcap.
 - `zapcap.api.videos.listVideos(page?, limit?)` and `zapcap.api.fonts.listFonts(page?, limit?)` take the page and page size, and return typed pages (`data`, `page`, `limit`, `totalCount`). In 1.1.0, `listVideos` took a string body and returned `void`.
 - `zapcap.api.videos.completeUpload` takes a typed body (`CompleteVideoUploadRequestDto`: `uploadId`, `videoId`, `parts` of `{ etag, partNumber }`) and returns `{ videoId }` as `CompleteVideoUploadResponseDto`.
 - New exported types: `ListVideos200Response`, `ListVideosResponseDto`, `ListFonts200Response`, `ListFontsResponseDto`, `CompleteVideoUploadRequestDto`, `CompleteUploadPartDTO`, `CompleteVideoUploadResponseDto`.
+- New: `renderClip(videoId, clipTaskId, index, body)` renders a clip again with trims, cuts and layouts (`RenderClipRequestDto`, `RenderClipResponseDto`, `SourceRangeDto`, `EditSegmentDto`, `NormRectDto`, `PanPointDto`).
+- Every field now carries the API's description in its doc comment. The settings `editTask` returns in `current` are typed (`number | null`, `string | null`, `boolean | null`; they were `object | null`), and its `diff` values are `boolean | number | string`. Error bodies are typed as `ApiError`.
+- Two generated types were renamed: `TemplateDtoPreviews` is now `TemplatePreviewsDto`, and `GetVideoClipTaskResponseDtoStorageIds` is now `VideoClipTaskStorageIdsDto`. The old names are still exported as aliases.
 
 ## Changes in 1.1.0
 
