@@ -10,3 +10,8 @@ export * from "./zapcap";
 export * from "./api";
 export { Configuration } from "./configuration";
 export type { ConfigurationParameters } from "./configuration";
+// Names of two generated types in 1.1.0, kept so existing imports still compile.
+export type {
+  TemplatePreviewsDto as TemplateDtoPreviews,
+  VideoClipTaskStorageIdsDto as GetVideoClipTaskResponseDtoStorageIds,
+} from "./api";

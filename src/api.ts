@@ -26,6 +26,38 @@ import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerM
 /**
  * 
  * @export
+ * @interface ApiError
+ */
+export interface ApiError {
+    /**
+     * The HTTP status code again.
+     * @type {number}
+     * @memberof ApiError
+     */
+    'statusCode': number;
+    /**
+     * 
+     * @type {ApiErrorMessage}
+     * @memberof ApiError
+     */
+    'message': ApiErrorMessage;
+    /**
+     * The HTTP status text, such as `Bad Request`. Not always sent.
+     * @type {string}
+     * @memberof ApiError
+     */
+    'error'?: string;
+}
+/**
+ * @type ApiErrorMessage
+ * What went wrong. Invalid input gives a list with one entry per problem.
+ * @export
+ */
+export type ApiErrorMessage = Array<string> | string;
+
+/**
+ * 
+ * @export
  * @interface AutoCutSettingsDto
  */
 export interface AutoCutSettingsDto {
@@ -49,25 +81,25 @@ export interface AutoCutSettingsDto {
  */
 export interface BrollOption {
     /**
-     * 
+     * The word the automatic b-roll was chosen for. Not set for `customBrolls`.
      * @type {string}
      * @memberof BrollOption
      */
     'keyword'?: string;
     /**
-     * 
+     * Link to the b-roll clip.
      * @type {string}
      * @memberof BrollOption
      */
     'preview': string;
     /**
-     * 
+     * Second of the video where the b-roll starts.
      * @type {number}
      * @memberof BrollOption
      */
     'startTime': number;
     /**
-     * 
+     * Second of the video where the b-roll ends.
      * @type {number}
      * @memberof BrollOption
      */
@@ -126,13 +158,13 @@ export type ClipRenderRequestDtoLayoutEnum = typeof ClipRenderRequestDtoLayoutEn
  */
 export interface ClipSourceRangeDto {
     /**
-     * 
+     * Second of the video where the range starts.
      * @type {number}
      * @memberof ClipSourceRangeDto
      */
     'start': number;
     /**
-     * 
+     * Second of the video where the range ends.
      * @type {number}
      * @memberof ClipSourceRangeDto
      */
@@ -239,17 +271,17 @@ export interface CreateFontResponseDto {
  */
 export interface CreateVideoClipTaskRequestDto {
     /**
+     * How long each clip is: `lt_30s` under 30 seconds, `gte_30s_lt_60s` 30 to 60 seconds, `gte_60s_lt_90s` 60 to 90 seconds, `gte_90s_lt_180s` 90 seconds to 3 minutes. The price per clip depends on it.
+     * @type {string}
+     * @memberof CreateVideoClipTaskRequestDto
+     */
+    'durationRange': CreateVideoClipTaskRequestDtoDurationRangeEnum;
+    /**
      * Maximum number of clips that can be returned. Note: Number of clips returned can be less than the specified value Must be >= 1 && <= 5, or <= 20 with clipExtractMode `clips_metadata` You will only be charged based on the number of clips returned, not the value of maxClips
      * @type {number}
      * @memberof CreateVideoClipTaskRequestDto
      */
     'maxClips': number;
-    /**
-     * 
-     * @type {string}
-     * @memberof CreateVideoClipTaskRequestDto
-     */
-    'durationRange': CreateVideoClipTaskRequestDtoDurationRangeEnum;
     /**
      * Required. Send `clips_metadata`: the best moments of the video, best first, as timestamps, or as finished 9:16 shorts with `render`. `auto` is not available: a request with `auto`, or without this field, gets a 400.
      * @type {string}
@@ -329,7 +361,7 @@ export interface CreateVideoResponseDto {
      */
     'id': string;
     /**
-     * 
+     * ZapCap\'s storage key for the uploaded file, for support requests. Other calls take the video id.
      * @type {string}
      * @memberof CreateVideoResponseDto
      */
@@ -410,7 +442,7 @@ export interface CreateVideoTaskRequestDto {
      */
     'exportSettings'?: ExportSettingsDto;
     /**
-     * Configure notifications on task status change. Refer to the [docs](https://platform.zapcap.ai/docs/webhooks/) for a complete overview.
+     * Configure notifications on task status change. Refer to the [docs](https://platform.zapcap.ai/docs/guides/webhooks/) for a complete overview.
      * @type {NotificationDto}
      * @memberof CreateVideoTaskRequestDto
      */
@@ -533,7 +565,7 @@ export interface CreateVideoTranslationTasksRequestDto {
      */
     'exportSettings'?: ExportSettingsDto;
     /**
-     * Configure notifications on task status change. Refer to the [docs](https://platform.zapcap.ai/docs/webhooks/) for a complete overview.
+     * Configure notifications on task status change. Refer to the [docs](https://platform.zapcap.ai/docs/guides/webhooks/) for a complete overview.
      * @type {NotificationDto}
      * @memberof CreateVideoTranslationTasksRequestDto
      */
@@ -589,7 +621,7 @@ export interface CreateVideoTranslationTasksResponseDto {
  */
 export interface CreateVideoUploadRequestDto {
     /**
-     * 
+     * The parts you will upload, in order, each with its size. The response has one upload URL per part, in the same order.
      * @type {Array<UploadPartsDto>}
      * @memberof CreateVideoUploadRequestDto
      */
@@ -626,7 +658,7 @@ export interface CreateVideoUploadResponseDto {
      */
     'urls': Array<string>;
     /**
-     * 
+     * ZapCap\'s storage key for the uploaded file, for support requests. Other calls take the video id.
      * @type {string}
      * @memberof CreateVideoUploadResponseDto
      */
@@ -657,6 +689,76 @@ export interface CustomBrollDto {
      */
     'url': string;
 }
+/**
+ * 
+ * @export
+ * @interface EditSegmentDto
+ */
+export interface EditSegmentDto {
+    /**
+     * `fill` (a 9:16 crop that can pan), `fit` (the whole frame over a blurred or black background) or `split` (two people stacked).
+     * @type {string}
+     * @memberof EditSegmentDto
+     */
+    'layout': EditSegmentDtoLayoutEnum;
+    /**
+     * `fit` only. Default `blur`.
+     * @type {string}
+     * @memberof EditSegmentDto
+     */
+    'background'?: EditSegmentDtoBackgroundEnum;
+    /**
+     * Second of the source video where this layout starts.
+     * @type {number}
+     * @memberof EditSegmentDto
+     */
+    'start': number;
+    /**
+     * Second of the source video where this layout ends.
+     * @type {number}
+     * @memberof EditSegmentDto
+     */
+    'end': number;
+    /**
+     * `fill` only.
+     * @type {NormRectDto}
+     * @memberof EditSegmentDto
+     */
+    'crop'?: NormRectDto;
+    /**
+     * `fill` only: at least 2 points.
+     * @type {Array<PanPointDto>}
+     * @memberof EditSegmentDto
+     */
+    'path'?: Array<PanPointDto>;
+    /**
+     * `split` only.
+     * @type {NormRectDto}
+     * @memberof EditSegmentDto
+     */
+    'top'?: NormRectDto;
+    /**
+     * `split` only.
+     * @type {NormRectDto}
+     * @memberof EditSegmentDto
+     */
+    'bottom'?: NormRectDto;
+}
+
+export const EditSegmentDtoLayoutEnum = {
+    Fill: 'fill',
+    Fit: 'fit',
+    Split: 'split'
+} as const;
+
+export type EditSegmentDtoLayoutEnum = typeof EditSegmentDtoLayoutEnum[keyof typeof EditSegmentDtoLayoutEnum];
+export const EditSegmentDtoBackgroundEnum = {
+    Blur: 'blur',
+    Black: 'black'
+} as const;
+
+export type EditSegmentDtoBackgroundEnum = typeof EditSegmentDtoBackgroundEnum[keyof typeof EditSegmentDtoBackgroundEnum];
+
 /**
  * 
  * @export
@@ -733,11 +835,11 @@ export interface EditTaskChangesDto {
  */
 export interface EditTaskCurrentAutoCutSettingsDto {
     /**
-     * 
-     * @type {object}
+     * Silence removal, 0-1: the lower, the shorter the gaps between words.
+     * @type {number}
      * @memberof EditTaskCurrentAutoCutSettingsDto
      */
-    'silenceRemoval': object | null;
+    'silenceRemoval': number | null;
 }
 /**
  * 
@@ -746,11 +848,11 @@ export interface EditTaskCurrentAutoCutSettingsDto {
  */
 export interface EditTaskCurrentBrollDto {
     /**
-     * 
-     * @type {object}
+     * How much of the video gets automatic b-roll, 0-100 (0 = none).
+     * @type {number}
      * @memberof EditTaskCurrentBrollDto
      */
-    'brollPercent': object | null;
+    'brollPercent': number | null;
 }
 /**
  * 
@@ -759,23 +861,23 @@ export interface EditTaskCurrentBrollDto {
  */
 export interface EditTaskCurrentDto {
     /**
-     * 
-     * @type {object}
+     * The template the task renders with.
+     * @type {string}
      * @memberof EditTaskCurrentDto
      */
-    'templateId': object | null;
+    'templateId': string | null;
     /**
-     * 
-     * @type {object}
+     * That template\'s name.
+     * @type {string}
      * @memberof EditTaskCurrentDto
      */
-    'templateName': object | null;
+    'templateName': string | null;
     /**
      * Language of the captions (`translateTo` of the task, else `language`).
-     * @type {object}
+     * @type {string}
      * @memberof EditTaskCurrentDto
      */
-    'language': object | null;
+    'language': string | null;
     /**
      * 
      * @type {EditTaskCurrentRenderOptionsDto}
@@ -808,23 +910,23 @@ export interface EditTaskCurrentDto {
  */
 export interface EditTaskCurrentExportSettingsDto {
     /**
-     * 
+     * Aspect ratio of the output: `original` or a preset such as `9:16`.
      * @type {string}
      * @memberof EditTaskCurrentExportSettingsDto
      */
     'aspectRatio': EditTaskCurrentExportSettingsDtoAspectRatioEnum | null;
     /**
-     * 
+     * `cover` fills the frame and crops the rest; `contain` shows the whole video over a blurred copy of itself.
      * @type {string}
      * @memberof EditTaskCurrentExportSettingsDto
      */
     'fit': EditTaskCurrentExportSettingsDtoFitEnum | null;
     /**
-     * 
-     * @type {object}
+     * Where a `cover` crop sits on the cropped axis, 0-100 (50 = centre).
+     * @type {number}
      * @memberof EditTaskCurrentExportSettingsDto
      */
-    'fitPosition': object | null;
+    'fitPosition': number | null;
 }
 
 export const EditTaskCurrentExportSettingsDtoAspectRatioEnum = {
@@ -850,23 +952,23 @@ export type EditTaskCurrentExportSettingsDtoFitEnum = typeof EditTaskCurrentExpo
  */
 export interface EditTaskCurrentHighlightOptionsDto {
     /**
-     * 
-     * @type {object}
+     * First highlight colour.
+     * @type {string}
      * @memberof EditTaskCurrentHighlightOptionsDto
      */
-    'randomColourOne': object | null;
+    'randomColourOne': string | null;
     /**
-     * 
-     * @type {object}
+     * Second highlight colour.
+     * @type {string}
      * @memberof EditTaskCurrentHighlightOptionsDto
      */
-    'randomColourTwo': object | null;
+    'randomColourTwo': string | null;
     /**
-     * 
-     * @type {object}
+     * Third highlight colour.
+     * @type {string}
      * @memberof EditTaskCurrentHighlightOptionsDto
      */
-    'randomColourThree': object | null;
+    'randomColourThree': string | null;
 }
 /**
  * 
@@ -901,34 +1003,34 @@ export interface EditTaskCurrentRenderOptionsDto {
 export interface EditTaskCurrentStyleOptionsDto {
     /**
      * % from the top of the frame (smaller = higher).
-     * @type {object}
+     * @type {number}
      * @memberof EditTaskCurrentStyleOptionsDto
      */
-    'top': object | null;
+    'top': number | null;
     /**
      * Font size.
-     * @type {object}
+     * @type {number}
      * @memberof EditTaskCurrentStyleOptionsDto
      */
-    'fontSize': object | null;
+    'fontSize': number | null;
     /**
      * Text colour.
-     * @type {object}
+     * @type {string}
      * @memberof EditTaskCurrentStyleOptionsDto
      */
-    'fontColor': object | null;
+    'fontColor': string | null;
     /**
-     * 
-     * @type {object}
+     * Whether the captions are in capitals.
+     * @type {boolean}
      * @memberof EditTaskCurrentStyleOptionsDto
      */
-    'fontUppercase': object | null;
+    'fontUppercase': boolean | null;
     /**
-     * 
-     * @type {object}
+     * Outline colour.
+     * @type {string}
      * @memberof EditTaskCurrentStyleOptionsDto
      */
-    'strokeColor': object | null;
+    'strokeColor': string | null;
 }
 /**
  * 
@@ -937,41 +1039,41 @@ export interface EditTaskCurrentStyleOptionsDto {
  */
 export interface EditTaskCurrentSubsOptionsDto {
     /**
-     * 
-     * @type {object}
+     * Whether emojis are added to the captions.
+     * @type {boolean}
      * @memberof EditTaskCurrentSubsOptionsDto
      */
-    'emoji': object | null;
+    'emoji': boolean | null;
     /**
-     * 
-     * @type {object}
+     * Whether the emojis are animated.
+     * @type {boolean}
      * @memberof EditTaskCurrentSubsOptionsDto
      */
-    'emojiAnimation': object | null;
+    'emojiAnimation': boolean | null;
     /**
-     * 
-     * @type {object}
+     * Whether keywords are highlighted.
+     * @type {boolean}
      * @memberof EditTaskCurrentSubsOptionsDto
      */
-    'emphasizeKeywords': object | null;
+    'emphasizeKeywords': boolean | null;
     /**
-     * 
-     * @type {object}
+     * Whether the captions are animated.
+     * @type {boolean}
      * @memberof EditTaskCurrentSubsOptionsDto
      */
-    'animation': object | null;
+    'animation': boolean | null;
     /**
-     * 
-     * @type {object}
+     * Whether the captions show punctuation.
+     * @type {boolean}
      * @memberof EditTaskCurrentSubsOptionsDto
      */
-    'punctuation': object | null;
+    'punctuation': boolean | null;
     /**
-     * 
-     * @type {object}
+     * About how many words are shown at a time.
+     * @type {number}
      * @memberof EditTaskCurrentSubsOptionsDto
      */
-    'displayWords': object | null;
+    'displayWords': number | null;
 }
 /**
  * 
@@ -993,17 +1095,17 @@ export interface EditTaskCurrentTranscribeSettingsDto {
  */
 export interface EditTaskDiffEntryDto {
     /**
-     * The value the original renders with now (null = not known).
-     * @type {object}
+     * 
+     * @type {EditTaskDiffEntryDtoFrom}
      * @memberof EditTaskDiffEntryDto
      */
-    'from': object | null;
+    'from': EditTaskDiffEntryDtoFrom | null;
     /**
-     * The new value.
-     * @type {object}
+     * 
+     * @type {EditTaskDiffEntryDtoTo}
      * @memberof EditTaskDiffEntryDto
      */
-    'to': object | null;
+    'to': EditTaskDiffEntryDtoTo | null;
     /**
      * The changed setting, in request names.
      * @type {string}
@@ -1011,6 +1113,20 @@ export interface EditTaskDiffEntryDto {
      */
     'path': string;
 }
+/**
+ * @type EditTaskDiffEntryDtoFrom
+ * The value the original renders with now (null = not known).
+ * @export
+ */
+export type EditTaskDiffEntryDtoFrom = boolean | number | string;
+
+/**
+ * @type EditTaskDiffEntryDtoTo
+ * The new value.
+ * @export
+ */
+export type EditTaskDiffEntryDtoTo = boolean | number | string;
+
 /**
  * 
  * @export
@@ -1103,17 +1219,17 @@ export type EditTaskExportSettingsDtoFitEnum = typeof EditTaskExportSettingsDtoF
  */
 export interface EditTaskNotAppliedDto {
     /**
-     * The value the original renders with now (null = not known).
-     * @type {object}
+     * 
+     * @type {EditTaskDiffEntryDtoFrom}
      * @memberof EditTaskNotAppliedDto
      */
-    'from': object | null;
+    'from': EditTaskDiffEntryDtoFrom | null;
     /**
-     * The new value.
-     * @type {object}
+     * 
+     * @type {EditTaskDiffEntryDtoTo}
      * @memberof EditTaskNotAppliedDto
      */
-    'to': object | null;
+    'to': EditTaskDiffEntryDtoTo | null;
     /**
      * The changed setting, in request names.
      * @type {string}
@@ -1190,7 +1306,7 @@ export interface EditTaskRequestBodyDto {
  */
 export interface EditTaskResponseDto {
     /**
-     * The NEW task (poll it with `GET /videos/{videoId}/task/{taskId}`).
+     * The NEW task (poll it with `GET /videos/{videoId}/task/{id}`).
      * @type {string}
      * @memberof EditTaskResponseDto
      */
@@ -1355,7 +1471,7 @@ export interface ExportSettingsDto {
      */
     'fitPosition'?: number;
     /**
-     * When `true`, the render carries the ZapCap watermark. It can only add a watermark: `false` or leaving it out never removes the free-trial watermark. Default is false. @default false
+     * When `true`, the render carries the ZapCap watermark. It can only add a watermark: `false` or leaving it out never removes a watermark that ZapCap adds on its own. Default is false. @default false
      * @type {boolean}
      * @memberof ExportSettingsDto
      */
@@ -1461,23 +1577,23 @@ export interface GetVideoClipTaskResponseDto {
      */
     'status': VideoClipTaskStatusEnum;
     /**
-     * 
+     * Array of clips. In `clips_metadata` mode, best first; with `render` each clip carries `render`: its caption task (`taskId`, `videoId`), `status`, `layout` (`crop` or `split`) and, once `completed`, `downloadUrl`.
+     * @type {Array<{ [key: string]: any; }>}
+     * @memberof GetVideoClipTaskResponseDto
+     */
+    'clips': Array<{ [key: string]: any; }>;
+    /**
+     * The clip task id.
      * @type {string}
      * @memberof GetVideoClipTaskResponseDto
      */
     'id': string;
     /**
-     * Array of clips. In `clips_metadata` mode, best first; with `render` each clip carries `render`: its caption task (`taskId`, `videoId`), `status`, `layout` (`crop` or `split`) and, once `completed`, `downloadUrl`.
-     * @type {object}
+     * ZapCap\'s storage keys of the clip task\'s files, for support requests (`clips_metadata` tasks).
+     * @type {VideoClipTaskStorageIdsDto}
      * @memberof GetVideoClipTaskResponseDto
      */
-    'clips': object;
-    /**
-     * 
-     * @type {GetVideoClipTaskResponseDtoStorageIds}
-     * @memberof GetVideoClipTaskResponseDto
-     */
-    'storageIds': GetVideoClipTaskResponseDtoStorageIds;
+    'storageIds'?: VideoClipTaskStorageIdsDto;
     /**
      * Error description
      * @type {string}
@@ -1487,31 +1603,6 @@ export interface GetVideoClipTaskResponseDto {
 }
 
 
-/**
- * 
- * @export
- * @interface GetVideoClipTaskResponseDtoStorageIds
- */
-export interface GetVideoClipTaskResponseDtoStorageIds {
-    /**
-     * 
-     * @type {string}
-     * @memberof GetVideoClipTaskResponseDtoStorageIds
-     */
-    'metadata'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof GetVideoClipTaskResponseDtoStorageIds
-     */
-    'transcript'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof GetVideoClipTaskResponseDtoStorageIds
-     */
-    'original'?: string;
-}
 /**
  * 
  * @export
@@ -1526,6 +1617,18 @@ export interface GetVideoTaskResponseDto {
     'status': VideoTaskStatusEnum;
     /**
      * 
+     * @type {GetVideoTaskResponseDtoStorageIds}
+     * @memberof GetVideoTaskResponseDto
+     */
+    'storageIds': GetVideoTaskResponseDtoStorageIds | null;
+    /**
+     * 
+     * @type {GetVideoTaskResponseDtoVideo}
+     * @memberof GetVideoTaskResponseDto
+     */
+    'video'?: GetVideoTaskResponseDtoVideo | null;
+    /**
+     * The task id.
      * @type {string}
      * @memberof GetVideoTaskResponseDto
      */
@@ -1549,12 +1652,6 @@ export interface GetVideoTaskResponseDto {
      */
     'downloadUrl': string | null;
     /**
-     * 
-     * @type {GetVideoTaskResponseDtoStorageIds}
-     * @memberof GetVideoTaskResponseDto
-     */
-    'storageIds': GetVideoTaskResponseDtoStorageIds;
-    /**
      * Whether the transcript has been approved.
      * @type {boolean}
      * @memberof GetVideoTaskResponseDto
@@ -1567,12 +1664,6 @@ export interface GetVideoTaskResponseDto {
      */
     'tag'?: string | null;
     /**
-     * 
-     * @type {GetVideoTaskResponseDtoVideo}
-     * @memberof GetVideoTaskResponseDto
-     */
-    'video': GetVideoTaskResponseDtoVideo;
-    /**
      * Error description
      * @type {string}
      * @memberof GetVideoTaskResponseDto
@@ -1582,56 +1673,56 @@ export interface GetVideoTaskResponseDto {
 
 
 /**
- * 
+ * ZapCap\'s storage keys of the task\'s files, for support requests. To get the files, use `downloadUrl` and `transcript`.
  * @export
  * @interface GetVideoTaskResponseDtoStorageIds
  */
 export interface GetVideoTaskResponseDtoStorageIds {
     /**
-     * 
+     * The uploaded video.
      * @type {string}
      * @memberof GetVideoTaskResponseDtoStorageIds
      */
     'original': string | null;
     /**
-     * 
+     * The dubbed video of a dubbing or Localise MAX task, else null.
      * @type {string}
      * @memberof GetVideoTaskResponseDtoStorageIds
      */
     'dubbed': string | null;
     /**
-     * 
+     * The transcript, or null until it is ready.
      * @type {string}
      * @memberof GetVideoTaskResponseDtoStorageIds
      */
     'transcript': string | null;
     /**
-     * 
+     * The rendered video, or null until it is ready.
      * @type {string}
      * @memberof GetVideoTaskResponseDtoStorageIds
      */
     'render': string | null;
 }
 /**
- * 
+ * The source video\'s length in seconds and size in pixels, or null until the video has been probed. A task that transcribes probes it before transcription completes; a task given its transcript is probed only once the transcript is approved.
  * @export
  * @interface GetVideoTaskResponseDtoVideo
  */
 export interface GetVideoTaskResponseDtoVideo {
     /**
-     * 
+     * Length in seconds.
      * @type {number}
      * @memberof GetVideoTaskResponseDtoVideo
      */
     'duration': number;
     /**
-     * 
+     * Width in pixels.
      * @type {number}
      * @memberof GetVideoTaskResponseDtoVideo
      */
     'width': number;
     /**
-     * 
+     * Height in pixels.
      * @type {number}
      * @memberof GetVideoTaskResponseDtoVideo
      */
@@ -1876,6 +1967,37 @@ export type LocalisationSettingsDtoVoiceIdEnum = typeof LocalisationSettingsDtoV
 /**
  * 
  * @export
+ * @interface NormRectDto
+ */
+export interface NormRectDto {
+    /**
+     * Left edge, as a fraction of the frame\'s width (0 to 1).
+     * @type {number}
+     * @memberof NormRectDto
+     */
+    'x': number;
+    /**
+     * Top edge, as a fraction of the frame\'s height (0 to 1).
+     * @type {number}
+     * @memberof NormRectDto
+     */
+    'y': number;
+    /**
+     * Width, as a fraction of the frame\'s width (above 0, up to 1).
+     * @type {number}
+     * @memberof NormRectDto
+     */
+    'w': number;
+    /**
+     * Height, as a fraction of the frame\'s height (above 0, up to 1).
+     * @type {number}
+     * @memberof NormRectDto
+     */
+    'h': number;
+}
+/**
+ * 
+ * @export
  * @interface NotificationDto
  */
 export interface NotificationDto {
@@ -1917,6 +2039,25 @@ export type NotificationDtoNotificationsForEnum = typeof NotificationDtoNotifica
 /**
  * 
  * @export
+ * @interface PanPointDto
+ */
+export interface PanPointDto {
+    /**
+     * Seconds from the segment\'s start.
+     * @type {number}
+     * @memberof PanPointDto
+     */
+    't': number;
+    /**
+     * The crop\'s left edge at `t`, as a fraction of the frame\'s width (0 to 1).
+     * @type {number}
+     * @memberof PanPointDto
+     */
+    'x': number;
+}
+/**
+ * 
+ * @export
  * @interface ReferenceTranscriptEntryDto
  */
 export interface ReferenceTranscriptEntryDto {
@@ -1942,6 +2083,50 @@ export interface ReferenceTranscriptEntryDto {
 /**
  * 
  * @export
+ * @interface RenderClipRequestDto
+ */
+export interface RenderClipRequestDto {
+    /**
+     * Template `id` for the captions. Defaults to the clip task\'s `render.templateId`; required when the clip task had no `render`.
+     * @type {string}
+     * @memberof RenderClipRequestDto
+     */
+    'templateId'?: string;
+    /**
+     * The stretches of the source video to keep, in order: trim the clip\'s start or end, or cut a middle part out. Defaults to the clip as picked. At most 20 ranges and 300 seconds in all.
+     * @type {Array<SourceRangeDto>}
+     * @memberof RenderClipRequestDto
+     */
+    'ranges'?: Array<SourceRangeDto>;
+    /**
+     * The layout of any part of the kept ranges; any second no segment covers keeps the automatic framing. Start from the `reframe.segments` of the clip\'s last render to change only some shots.
+     * @type {Array<EditSegmentDto>}
+     * @memberof RenderClipRequestDto
+     */
+    'segments'?: Array<EditSegmentDto>;
+}
+/**
+ * 
+ * @export
+ * @interface RenderClipResponseDto
+ */
+export interface RenderClipResponseDto {
+    /**
+     * The new render\'s video, and its caption task (poll it with Get Video Task, or the clip task, whose clip now points at this render).
+     * @type {string}
+     * @memberof RenderClipResponseDto
+     */
+    'videoId': string;
+    /**
+     * The new render\'s caption task: poll it with `GET /videos/{videoId}/task/{id}`, using this response\'s `videoId`.
+     * @type {string}
+     * @memberof RenderClipResponseDto
+     */
+    'taskId': string;
+}
+/**
+ * 
+ * @export
  * @interface RenderOptionsDto
  */
 export interface RenderOptionsDto {
@@ -1963,6 +2148,25 @@ export interface RenderOptionsDto {
      * @memberof RenderOptionsDto
      */
     'highlightOptions'?: HighlightOptionsDto;
+}
+/**
+ * 
+ * @export
+ * @interface SourceRangeDto
+ */
+export interface SourceRangeDto {
+    /**
+     * Second of the source video where the range starts.
+     * @type {number}
+     * @memberof SourceRangeDto
+     */
+    'start': number;
+    /**
+     * Second of the source video where the range ends.
+     * @type {number}
+     * @memberof SourceRangeDto
+     */
+    'end': number;
 }
 /**
  * 
@@ -2093,7 +2297,7 @@ export interface SubsOptionsDto {
  */
 export interface TemplateDto {
     /**
-     * 
+     * The template id: send it as `templateId`.
      * @type {string}
      * @memberof TemplateDto
      */
@@ -2112,28 +2316,28 @@ export interface TemplateDto {
      */
     'previewUrl': string;
     /**
-     * 
-     * @type {TemplateDtoPreviews}
+     * Previews in different formats. GIF and MP4 previews currently provided.
+     * @type {TemplatePreviewsDto}
      * @memberof TemplateDto
      */
-    'previews': TemplateDtoPreviews;
+    'previews': TemplatePreviewsDto;
 }
 /**
  * 
  * @export
- * @interface TemplateDtoPreviews
+ * @interface TemplatePreviewsDto
  */
-export interface TemplateDtoPreviews {
+export interface TemplatePreviewsDto {
     /**
-     * 
+     * URL to the preview mp4 of the template. The video is a 1 second preview of the template.
      * @type {string}
-     * @memberof TemplateDtoPreviews
+     * @memberof TemplatePreviewsDto
      */
     'previewMp4': string;
     /**
-     * 
+     * URL to the preview gif of the template. The video is a 1 second preview of the template.
      * @type {string}
-     * @memberof TemplateDtoPreviews
+     * @memberof TemplatePreviewsDto
      */
     'previewGif': string;
 }
@@ -2237,19 +2441,19 @@ export interface UploadPartsDto {
  */
 export interface UsageReportResponseDto {
     /**
-     * 
+     * Start of the window (inclusive), in UTC.
      * @type {string}
      * @memberof UsageReportResponseDto
      */
     'from': string;
     /**
-     * 
+     * End of the window (exclusive), in UTC.
      * @type {string}
      * @memberof UsageReportResponseDto
      */
     'to': string;
     /**
-     * 
+     * Currency of every amount: always `USD`.
      * @type {string}
      * @memberof UsageReportResponseDto
      */
@@ -2337,6 +2541,31 @@ export type VideoClipTaskStatusEnum = typeof VideoClipTaskStatusEnum[keyof typeo
 /**
  * 
  * @export
+ * @interface VideoClipTaskStorageIdsDto
+ */
+export interface VideoClipTaskStorageIdsDto {
+    /**
+     * The clip metadata file.
+     * @type {string}
+     * @memberof VideoClipTaskStorageIdsDto
+     */
+    'metadata'?: string;
+    /**
+     * The transcript.
+     * @type {string}
+     * @memberof VideoClipTaskStorageIdsDto
+     */
+    'transcript'?: string;
+    /**
+     * The uploaded video.
+     * @type {string}
+     * @memberof VideoClipTaskStorageIdsDto
+     */
+    'original'?: string;
+}
+/**
+ * 
+ * @export
  * @enum {string}
  */
 
@@ -2371,11 +2600,67 @@ export type VideoTaskStatusEnum = typeof VideoTaskStatusEnum[keyof typeof VideoT
 /**
  * 
  * @export
+ * @interface VideoTaskStorageIdsDto
+ */
+export interface VideoTaskStorageIdsDto {
+    /**
+     * The uploaded video.
+     * @type {string}
+     * @memberof VideoTaskStorageIdsDto
+     */
+    'original': string | null;
+    /**
+     * The dubbed video of a dubbing or Localise MAX task, else null.
+     * @type {string}
+     * @memberof VideoTaskStorageIdsDto
+     */
+    'dubbed': string | null;
+    /**
+     * The transcript, or null until it is ready.
+     * @type {string}
+     * @memberof VideoTaskStorageIdsDto
+     */
+    'transcript': string | null;
+    /**
+     * The rendered video, or null until it is ready.
+     * @type {string}
+     * @memberof VideoTaskStorageIdsDto
+     */
+    'render': string | null;
+}
+/**
+ * 
+ * @export
+ * @interface VideoTaskVideoDto
+ */
+export interface VideoTaskVideoDto {
+    /**
+     * Length in seconds.
+     * @type {number}
+     * @memberof VideoTaskVideoDto
+     */
+    'duration': number;
+    /**
+     * Width in pixels.
+     * @type {number}
+     * @memberof VideoTaskVideoDto
+     */
+    'width': number;
+    /**
+     * Height in pixels.
+     * @type {number}
+     * @memberof VideoTaskVideoDto
+     */
+    'height': number;
+}
+/**
+ * 
+ * @export
  * @interface VideoUploadByUrlRequestDto
  */
 export interface VideoUploadByUrlRequestDto {
     /**
-     * 
+     * Public link to the video: a direct link to a video or audio file, or a page that plays the video, such as a YouTube link (much slower). It must open without signing in.
      * @type {string}
      * @memberof VideoUploadByUrlRequestDto
      */
@@ -2562,7 +2847,7 @@ export const FontsApiAxiosParamCreator = function (configuration?: Configuration
         /**
          * Delete a font previously uploaded by the authenticated user.
          * @summary Delete a font
-         * @param {string} id 
+         * @param {string} id The font &#x60;id&#x60; from &#x60;POST /fonts&#x60; or &#x60;GET /fonts&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -2599,7 +2884,7 @@ export const FontsApiAxiosParamCreator = function (configuration?: Configuration
         /**
          * Get details for a specific font uploaded by the user, including metadata needed for rendering.
          * @summary Get font details
-         * @param {string} id 
+         * @param {string} id The font &#x60;id&#x60; from &#x60;POST /fonts&#x60; or &#x60;GET /fonts&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -2733,7 +3018,7 @@ export const FontsApiFp = function(configuration?: Configuration) {
         /**
          * Delete a font previously uploaded by the authenticated user.
          * @summary Delete a font
-         * @param {string} id 
+         * @param {string} id The font &#x60;id&#x60; from &#x60;POST /fonts&#x60; or &#x60;GET /fonts&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -2746,7 +3031,7 @@ export const FontsApiFp = function(configuration?: Configuration) {
         /**
          * Get details for a specific font uploaded by the user, including metadata needed for rendering.
          * @summary Get font details
-         * @param {string} id 
+         * @param {string} id The font &#x60;id&#x60; from &#x60;POST /fonts&#x60; or &#x60;GET /fonts&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -2796,7 +3081,7 @@ export const FontsApiFactory = function (configuration?: Configuration, basePath
         /**
          * Delete a font previously uploaded by the authenticated user.
          * @summary Delete a font
-         * @param {string} id 
+         * @param {string} id The font &#x60;id&#x60; from &#x60;POST /fonts&#x60; or &#x60;GET /fonts&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -2806,7 +3091,7 @@ export const FontsApiFactory = function (configuration?: Configuration, basePath
         /**
          * Get details for a specific font uploaded by the user, including metadata needed for rendering.
          * @summary Get font details
-         * @param {string} id 
+         * @param {string} id The font &#x60;id&#x60; from &#x60;POST /fonts&#x60; or &#x60;GET /fonts&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -2847,7 +3132,7 @@ export class FontsApi extends BaseAPI {
     /**
      * Delete a font previously uploaded by the authenticated user.
      * @summary Delete a font
-     * @param {string} id 
+     * @param {string} id The font &#x60;id&#x60; from &#x60;POST /fonts&#x60; or &#x60;GET /fonts&#x60;.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof FontsApi
@@ -2859,7 +3144,7 @@ export class FontsApi extends BaseAPI {
     /**
      * Get details for a specific font uploaded by the user, including metadata needed for rendering.
      * @summary Get font details
-     * @param {string} id 
+     * @param {string} id The font &#x60;id&#x60; from &#x60;POST /fonts&#x60; or &#x60;GET /fonts&#x60;.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof FontsApi
@@ -3148,8 +3433,8 @@ export const VideosApiAxiosParamCreator = function (configuration?: Configuratio
         /**
          * Approve the transcript for the specified task. Returns no content when successful.
          * @summary Approve video task transcript
-         * @param {string} videoId 
-         * @param {string} id 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3228,9 +3513,9 @@ export const VideosApiAxiosParamCreator = function (configuration?: Configuratio
         /**
          * Create a clip generation task for a video. The task runs asynchronously and can be polled via the clip task status endpoint.
          * @summary Create a video clip task
-         * @param {string} videoId 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
          * @param {CreateVideoClipTaskRequestDto} createVideoClipTaskRequestDto 
-         * @param {CreateClipTaskTtlEnum} [ttl] 
+         * @param {CreateClipTaskTtlEnum} [ttl] How long ZapCap keeps this clip task\&#39;s clips and their renders: &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3276,9 +3561,9 @@ export const VideosApiAxiosParamCreator = function (configuration?: Configuratio
         /**
          * Create a processing task for a video. The task runs asynchronously and can be polled via the task status endpoint. Webhooks are also supported for video tasks.
          * @summary Create a video processing task
-         * @param {string} videoId 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
          * @param {CreateVideoTaskRequestDto} createVideoTaskRequestDto 
-         * @param {CreateTaskTtlEnum} [ttl] 
+         * @param {CreateTaskTtlEnum} [ttl] How long ZapCap keeps this task\&#39;s transcript and rendered video: &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3324,9 +3609,9 @@ export const VideosApiAxiosParamCreator = function (configuration?: Configuratio
         /**
          * Creates one captioning task per language in `translateTo` (1 to 20 languages, duplicates ignored) for the same video, and returns a task `id` per language. Each task renders its own captioned video and sends its own webhook when `notification` is set. Each language is billed like a separate single-language task. To transcribe once, pass the `transcriptTaskId` of a task of the same video, created without `translateTo`, whose transcript has finished: every language then translates that transcript instead of transcribing again (a transcript that has not finished, or one from a dubbed or Localise MAX task, is rejected). A language equal to `language` gets captions in that language, untranslated. Without `autoApprove: true`, each task waits for its own approve-transcript call before it renders. If an error stops the request part way, the response is still 201: `tasks` lists the tasks created (they will be processed and billed) and `notCreated` lists the languages to retry. Dubbing and Localise MAX are not supported here; use the single task endpoint per language for those.
          * @summary Create translated caption tasks for several languages
-         * @param {string} videoId 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
          * @param {CreateVideoTranslationTasksRequestDto} createVideoTranslationTasksRequestDto 
-         * @param {CreateTranslationTasksTtlEnum} [ttl] 
+         * @param {CreateTranslationTasksTtlEnum} [ttl] How long ZapCap keeps each new task\&#39;s transcript and rendered video: &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3373,7 +3658,7 @@ export const VideosApiAxiosParamCreator = function (configuration?: Configuratio
          * Start a multipart upload session. Each chunk must be >= 5MB except the last one.
          * @summary Initiate multipart video upload
          * @param {CreateVideoUploadRequestDto} createVideoUploadRequestDto 
-         * @param {CreateUploadTtlEnum} [ttl] 
+         * @param {CreateUploadTtlEnum} [ttl] How long ZapCap keeps the uploaded video (tasks of the video take their own &#x60;ttl&#x60;): &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3416,10 +3701,10 @@ export const VideosApiAxiosParamCreator = function (configuration?: Configuratio
         /**
          * Change an existing task whose transcript is ready. Send exactly one of `message` or `changes` (both or neither gives 400). The change creates a NEW task from the same transcript; the original task is not changed. **`message`**: 1 to 1,000 characters in plain words, for example \"move the captions higher and make them yellow\"; the API\'s model turns it into settings. Up to 30 messages an hour per account (dry runs count). Removing filler words and changing words are not supported. **`changes`**: the exact settings, for callers (such as an AI assistant) that choose them themselves; no model is called and there is no message limit. It takes `templateId` (a public template from `GET /templates`), `renderOptions` (`styleOptions`: `top`, `fontSize`, `fontColor`, `fontUppercase`, `strokeColor`; `subsOptions`; `highlightOptions`), `transcribeSettings.broll.brollPercent`, `autoCutSettings.silenceRemoval`, `translateTo` and `exportSettings` (`aspectRatio`, `fit`, `fitPosition`), with the same names and limits as `POST /videos/{videoId}/task`; any other key gives 400. Sizes and positions are absolute values, not steps: `top` 0-80 is the % from the top of the frame (smaller = higher on screen) and `fontSize` 8-70. A value the task already has is ignored. **Reading the current settings**: every successful response has `current`, the original task\'s settings as it renders now (template look for this video\'s shape with the task\'s own overrides, in the same names as `changes`); send `{\"changes\": {}, \"dryRun\": true}` to read it without changing anything (200 with an empty `diff`). **Response**: the new `taskId`, `editedFromTaskId`, a plain `summary`, the `diff` of changed settings (`from` = the value the task renders with now), `unsupported` (things asked for that cannot be done, `message` only), `notApplied` and `current`. With `dryRun: true` nothing is created or charged and the planned `diff` is returned with status 200 (for `message`, a later real call asks the model again, so its plan can differ slightly). Without `dryRun`, a change that changes nothing gives 400. A call can take up to about a minute and every call without `dryRun` creates and charges a new task, so do not retry on a timeout: the first call may already have created the task. **Billing** is the same in both modes: the new task is charged exactly like creating the same task with `transcriptTaskId` yourself (one render, no new transcription). Unchanged b-roll is reused. The new task gets its own copy of the transcript (and of reused b-roll), stored with its own `ttl`, so `PUT /videos/{videoId}/task/{id}/transcript` on it does not change the original. Optional `notification` sets a webhook for the new task (same format as `POST /videos/{videoId}/task`); the webhook of the original is not copied. The new task gets the `ttl` of the original unless you send `ttl`. An original task or video past its `ttl`, or whose transcript is no longer stored, gives 410. A task whose transcript or translation is not finished, or whose translation failed, gives 400; so does a task saved from the web editor, and a language change on a dubbed or Localise MAX task.
          * @summary Edit a task in plain words or with exact settings
-         * @param {string} videoId 
-         * @param {string} taskId 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} taskId The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
          * @param {EditTaskRequestBodyDto} editTaskRequestBodyDto 
-         * @param {EditTaskTtlEnum} [ttl] 
+         * @param {EditTaskTtlEnum} [ttl] How long ZapCap keeps the new task\&#39;s transcript and rendered video: &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, the new task gets the original task\&#39;s &#x60;ttl&#x60;. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3468,8 +3753,8 @@ export const VideosApiAxiosParamCreator = function (configuration?: Configuratio
         /**
          * Get the transcript for a task as an array of word entries.
          * @summary Get video task transcript
-         * @param {string} videoId 
-         * @param {string} id 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3509,8 +3794,8 @@ export const VideosApiAxiosParamCreator = function (configuration?: Configuratio
         /**
          * Get the status and results (clips) of a video clip task.
          * @summary Get video clip task status and results
-         * @param {string} videoId 
-         * @param {string} id 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The clip task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/clipTask&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3550,8 +3835,8 @@ export const VideosApiAxiosParamCreator = function (configuration?: Configuratio
         /**
          * Get the status and results of a video task, including transcript, download URL, and error details if failed.
          * @summary Get video task status and results
-         * @param {string} videoId 
-         * @param {string} id 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3632,10 +3917,61 @@ export const VideosApiAxiosParamCreator = function (configuration?: Configuratio
             };
         },
         /**
+         * Render one clip of a completed clips_metadata task again, with trims, cuts and per-shot layouts (fill, fit, split). `index` is the clip\'s 0-based place in `clips`. An empty body is refused: to render the clip as picked, send only `templateId`.
+         * @summary Render a clip with edits
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The clip task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/clipTask&#x60;.
+         * @param {number} index The clip\&#39;s 0-based place in &#x60;clips&#x60; of &#x60;GET /videos/{videoId}/clipTask/{id}&#x60;.
+         * @param {RenderClipRequestDto} renderClipRequestDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        renderClip: async (videoId: string, id: string, index: number, renderClipRequestDto: RenderClipRequestDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'videoId' is not null or undefined
+            assertParamExists('renderClip', 'videoId', videoId)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('renderClip', 'id', id)
+            // verify required parameter 'index' is not null or undefined
+            assertParamExists('renderClip', 'index', index)
+            // verify required parameter 'renderClipRequestDto' is not null or undefined
+            assertParamExists('renderClip', 'renderClipRequestDto', renderClipRequestDto)
+            const localVarPath = `/videos/{videoId}/clipTask/{id}/clips/{index}/render`
+                .replace(`{${"videoId"}}`, encodeURIComponent(String(videoId)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)))
+                .replace(`{${"index"}}`, encodeURIComponent(String(index)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication API_KEY required
+            await setApiKeyToObject(localVarHeaderParameter, "x-api-key", configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(renderClipRequestDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Update the transcript word entries for a task and return the updated transcript.
          * @summary Update video task transcript
-         * @param {string} videoId 
-         * @param {string} id 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
          * @param {Array<UpdateWordEntryDto>} updateWordEntryDto Array of updated word entries
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -3679,10 +4015,10 @@ export const VideosApiAxiosParamCreator = function (configuration?: Configuratio
             };
         },
         /**
-         * Upload a video via multipart/form-data. Mimetypes allowed: `video/mp4`, `video/quicktime`.
+         * Upload a video or audio file as multipart/form-data, up to 5 GB. For large files, use the multipart upload (`POST /videos/upload`).
          * @summary Upload a video
-         * @param {File} file 
-         * @param {UploadVideoTtlEnum} [ttl] 
+         * @param {File} file The video, such as MP4 or MOV, or an audio file, such as MP3 or WAV, up to 5 GB.
+         * @param {UploadVideoTtlEnum} [ttl] How long ZapCap keeps the uploaded video (tasks of the video take their own &#x60;ttl&#x60;): &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3728,10 +4064,10 @@ export const VideosApiAxiosParamCreator = function (configuration?: Configuratio
             };
         },
         /**
-         * Upload a video by URL. Mimetypes allowed: `video/mp4`, `video/quicktime`
+         * Add a video from a public link. ZapCap fetches the file and answers once it is stored, with `status` `uploaded`, so set a long client timeout. A direct link to the file is fastest. Which links work, and the errors: https://platform.zapcap.ai/docs/guides/uploading-videos/
          * @summary Upload a video by URL
-         * @param {VideoUploadByUrlRequestDto} videoUploadByUrlRequestDto URL of the video to upload. Mimetypes allowed: &#x60;video/mp4&#x60;, &#x60;video/quicktime&#x60;
-         * @param {UploadVideoByUrlTtlEnum} [ttl] 
+         * @param {VideoUploadByUrlRequestDto} videoUploadByUrlRequestDto Public link to the video: a direct link to a video or audio file, or a page that plays the video, such as a YouTube link (much slower). The link must open without signing in.
+         * @param {UploadVideoByUrlTtlEnum} [ttl] How long ZapCap keeps the uploaded video (tasks of the video take their own &#x60;ttl&#x60;): &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3784,8 +4120,8 @@ export const VideosApiFp = function(configuration?: Configuration) {
         /**
          * Approve the transcript for the specified task. Returns no content when successful.
          * @summary Approve video task transcript
-         * @param {string} videoId 
-         * @param {string} id 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3811,9 +4147,9 @@ export const VideosApiFp = function(configuration?: Configuration) {
         /**
          * Create a clip generation task for a video. The task runs asynchronously and can be polled via the clip task status endpoint.
          * @summary Create a video clip task
-         * @param {string} videoId 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
          * @param {CreateVideoClipTaskRequestDto} createVideoClipTaskRequestDto 
-         * @param {CreateClipTaskTtlEnum} [ttl] 
+         * @param {CreateClipTaskTtlEnum} [ttl] How long ZapCap keeps this clip task\&#39;s clips and their renders: &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3826,9 +4162,9 @@ export const VideosApiFp = function(configuration?: Configuration) {
         /**
          * Create a processing task for a video. The task runs asynchronously and can be polled via the task status endpoint. Webhooks are also supported for video tasks.
          * @summary Create a video processing task
-         * @param {string} videoId 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
          * @param {CreateVideoTaskRequestDto} createVideoTaskRequestDto 
-         * @param {CreateTaskTtlEnum} [ttl] 
+         * @param {CreateTaskTtlEnum} [ttl] How long ZapCap keeps this task\&#39;s transcript and rendered video: &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3841,9 +4177,9 @@ export const VideosApiFp = function(configuration?: Configuration) {
         /**
          * Creates one captioning task per language in `translateTo` (1 to 20 languages, duplicates ignored) for the same video, and returns a task `id` per language. Each task renders its own captioned video and sends its own webhook when `notification` is set. Each language is billed like a separate single-language task. To transcribe once, pass the `transcriptTaskId` of a task of the same video, created without `translateTo`, whose transcript has finished: every language then translates that transcript instead of transcribing again (a transcript that has not finished, or one from a dubbed or Localise MAX task, is rejected). A language equal to `language` gets captions in that language, untranslated. Without `autoApprove: true`, each task waits for its own approve-transcript call before it renders. If an error stops the request part way, the response is still 201: `tasks` lists the tasks created (they will be processed and billed) and `notCreated` lists the languages to retry. Dubbing and Localise MAX are not supported here; use the single task endpoint per language for those.
          * @summary Create translated caption tasks for several languages
-         * @param {string} videoId 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
          * @param {CreateVideoTranslationTasksRequestDto} createVideoTranslationTasksRequestDto 
-         * @param {CreateTranslationTasksTtlEnum} [ttl] 
+         * @param {CreateTranslationTasksTtlEnum} [ttl] How long ZapCap keeps each new task\&#39;s transcript and rendered video: &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3857,7 +4193,7 @@ export const VideosApiFp = function(configuration?: Configuration) {
          * Start a multipart upload session. Each chunk must be >= 5MB except the last one.
          * @summary Initiate multipart video upload
          * @param {CreateVideoUploadRequestDto} createVideoUploadRequestDto 
-         * @param {CreateUploadTtlEnum} [ttl] 
+         * @param {CreateUploadTtlEnum} [ttl] How long ZapCap keeps the uploaded video (tasks of the video take their own &#x60;ttl&#x60;): &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3870,10 +4206,10 @@ export const VideosApiFp = function(configuration?: Configuration) {
         /**
          * Change an existing task whose transcript is ready. Send exactly one of `message` or `changes` (both or neither gives 400). The change creates a NEW task from the same transcript; the original task is not changed. **`message`**: 1 to 1,000 characters in plain words, for example \"move the captions higher and make them yellow\"; the API\'s model turns it into settings. Up to 30 messages an hour per account (dry runs count). Removing filler words and changing words are not supported. **`changes`**: the exact settings, for callers (such as an AI assistant) that choose them themselves; no model is called and there is no message limit. It takes `templateId` (a public template from `GET /templates`), `renderOptions` (`styleOptions`: `top`, `fontSize`, `fontColor`, `fontUppercase`, `strokeColor`; `subsOptions`; `highlightOptions`), `transcribeSettings.broll.brollPercent`, `autoCutSettings.silenceRemoval`, `translateTo` and `exportSettings` (`aspectRatio`, `fit`, `fitPosition`), with the same names and limits as `POST /videos/{videoId}/task`; any other key gives 400. Sizes and positions are absolute values, not steps: `top` 0-80 is the % from the top of the frame (smaller = higher on screen) and `fontSize` 8-70. A value the task already has is ignored. **Reading the current settings**: every successful response has `current`, the original task\'s settings as it renders now (template look for this video\'s shape with the task\'s own overrides, in the same names as `changes`); send `{\"changes\": {}, \"dryRun\": true}` to read it without changing anything (200 with an empty `diff`). **Response**: the new `taskId`, `editedFromTaskId`, a plain `summary`, the `diff` of changed settings (`from` = the value the task renders with now), `unsupported` (things asked for that cannot be done, `message` only), `notApplied` and `current`. With `dryRun: true` nothing is created or charged and the planned `diff` is returned with status 200 (for `message`, a later real call asks the model again, so its plan can differ slightly). Without `dryRun`, a change that changes nothing gives 400. A call can take up to about a minute and every call without `dryRun` creates and charges a new task, so do not retry on a timeout: the first call may already have created the task. **Billing** is the same in both modes: the new task is charged exactly like creating the same task with `transcriptTaskId` yourself (one render, no new transcription). Unchanged b-roll is reused. The new task gets its own copy of the transcript (and of reused b-roll), stored with its own `ttl`, so `PUT /videos/{videoId}/task/{id}/transcript` on it does not change the original. Optional `notification` sets a webhook for the new task (same format as `POST /videos/{videoId}/task`); the webhook of the original is not copied. The new task gets the `ttl` of the original unless you send `ttl`. An original task or video past its `ttl`, or whose transcript is no longer stored, gives 410. A task whose transcript or translation is not finished, or whose translation failed, gives 400; so does a task saved from the web editor, and a language change on a dubbed or Localise MAX task.
          * @summary Edit a task in plain words or with exact settings
-         * @param {string} videoId 
-         * @param {string} taskId 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} taskId The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
          * @param {EditTaskRequestBodyDto} editTaskRequestBodyDto 
-         * @param {EditTaskTtlEnum} [ttl] 
+         * @param {EditTaskTtlEnum} [ttl] How long ZapCap keeps the new task\&#39;s transcript and rendered video: &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, the new task gets the original task\&#39;s &#x60;ttl&#x60;. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3886,8 +4222,8 @@ export const VideosApiFp = function(configuration?: Configuration) {
         /**
          * Get the transcript for a task as an array of word entries.
          * @summary Get video task transcript
-         * @param {string} videoId 
-         * @param {string} id 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3900,8 +4236,8 @@ export const VideosApiFp = function(configuration?: Configuration) {
         /**
          * Get the status and results (clips) of a video clip task.
          * @summary Get video clip task status and results
-         * @param {string} videoId 
-         * @param {string} id 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The clip task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/clipTask&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3914,8 +4250,8 @@ export const VideosApiFp = function(configuration?: Configuration) {
         /**
          * Get the status and results of a video task, including transcript, download URL, and error details if failed.
          * @summary Get video task status and results
-         * @param {string} videoId 
-         * @param {string} id 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3940,10 +4276,26 @@ export const VideosApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Render one clip of a completed clips_metadata task again, with trims, cuts and per-shot layouts (fill, fit, split). `index` is the clip\'s 0-based place in `clips`. An empty body is refused: to render the clip as picked, send only `templateId`.
+         * @summary Render a clip with edits
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The clip task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/clipTask&#x60;.
+         * @param {number} index The clip\&#39;s 0-based place in &#x60;clips&#x60; of &#x60;GET /videos/{videoId}/clipTask/{id}&#x60;.
+         * @param {RenderClipRequestDto} renderClipRequestDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async renderClip(videoId: string, id: string, index: number, renderClipRequestDto: RenderClipRequestDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RenderClipResponseDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.renderClip(videoId, id, index, renderClipRequestDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['VideosApi.renderClip']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Update the transcript word entries for a task and return the updated transcript.
          * @summary Update video task transcript
-         * @param {string} videoId 
-         * @param {string} id 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
          * @param {Array<UpdateWordEntryDto>} updateWordEntryDto Array of updated word entries
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -3955,10 +4307,10 @@ export const VideosApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Upload a video via multipart/form-data. Mimetypes allowed: `video/mp4`, `video/quicktime`.
+         * Upload a video or audio file as multipart/form-data, up to 5 GB. For large files, use the multipart upload (`POST /videos/upload`).
          * @summary Upload a video
-         * @param {File} file 
-         * @param {UploadVideoTtlEnum} [ttl] 
+         * @param {File} file The video, such as MP4 or MOV, or an audio file, such as MP3 or WAV, up to 5 GB.
+         * @param {UploadVideoTtlEnum} [ttl] How long ZapCap keeps the uploaded video (tasks of the video take their own &#x60;ttl&#x60;): &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3969,10 +4321,10 @@ export const VideosApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Upload a video by URL. Mimetypes allowed: `video/mp4`, `video/quicktime`
+         * Add a video from a public link. ZapCap fetches the file and answers once it is stored, with `status` `uploaded`, so set a long client timeout. A direct link to the file is fastest. Which links work, and the errors: https://platform.zapcap.ai/docs/guides/uploading-videos/
          * @summary Upload a video by URL
-         * @param {VideoUploadByUrlRequestDto} videoUploadByUrlRequestDto URL of the video to upload. Mimetypes allowed: &#x60;video/mp4&#x60;, &#x60;video/quicktime&#x60;
-         * @param {UploadVideoByUrlTtlEnum} [ttl] 
+         * @param {VideoUploadByUrlRequestDto} videoUploadByUrlRequestDto Public link to the video: a direct link to a video or audio file, or a page that plays the video, such as a YouTube link (much slower). The link must open without signing in.
+         * @param {UploadVideoByUrlTtlEnum} [ttl] How long ZapCap keeps the uploaded video (tasks of the video take their own &#x60;ttl&#x60;): &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3995,8 +4347,8 @@ export const VideosApiFactory = function (configuration?: Configuration, basePat
         /**
          * Approve the transcript for the specified task. Returns no content when successful.
          * @summary Approve video task transcript
-         * @param {string} videoId 
-         * @param {string} id 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -4016,9 +4368,9 @@ export const VideosApiFactory = function (configuration?: Configuration, basePat
         /**
          * Create a clip generation task for a video. The task runs asynchronously and can be polled via the clip task status endpoint.
          * @summary Create a video clip task
-         * @param {string} videoId 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
          * @param {CreateVideoClipTaskRequestDto} createVideoClipTaskRequestDto 
-         * @param {CreateClipTaskTtlEnum} [ttl] 
+         * @param {CreateClipTaskTtlEnum} [ttl] How long ZapCap keeps this clip task\&#39;s clips and their renders: &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -4028,9 +4380,9 @@ export const VideosApiFactory = function (configuration?: Configuration, basePat
         /**
          * Create a processing task for a video. The task runs asynchronously and can be polled via the task status endpoint. Webhooks are also supported for video tasks.
          * @summary Create a video processing task
-         * @param {string} videoId 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
          * @param {CreateVideoTaskRequestDto} createVideoTaskRequestDto 
-         * @param {CreateTaskTtlEnum} [ttl] 
+         * @param {CreateTaskTtlEnum} [ttl] How long ZapCap keeps this task\&#39;s transcript and rendered video: &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -4040,9 +4392,9 @@ export const VideosApiFactory = function (configuration?: Configuration, basePat
         /**
          * Creates one captioning task per language in `translateTo` (1 to 20 languages, duplicates ignored) for the same video, and returns a task `id` per language. Each task renders its own captioned video and sends its own webhook when `notification` is set. Each language is billed like a separate single-language task. To transcribe once, pass the `transcriptTaskId` of a task of the same video, created without `translateTo`, whose transcript has finished: every language then translates that transcript instead of transcribing again (a transcript that has not finished, or one from a dubbed or Localise MAX task, is rejected). A language equal to `language` gets captions in that language, untranslated. Without `autoApprove: true`, each task waits for its own approve-transcript call before it renders. If an error stops the request part way, the response is still 201: `tasks` lists the tasks created (they will be processed and billed) and `notCreated` lists the languages to retry. Dubbing and Localise MAX are not supported here; use the single task endpoint per language for those.
          * @summary Create translated caption tasks for several languages
-         * @param {string} videoId 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
          * @param {CreateVideoTranslationTasksRequestDto} createVideoTranslationTasksRequestDto 
-         * @param {CreateTranslationTasksTtlEnum} [ttl] 
+         * @param {CreateTranslationTasksTtlEnum} [ttl] How long ZapCap keeps each new task\&#39;s transcript and rendered video: &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -4053,7 +4405,7 @@ export const VideosApiFactory = function (configuration?: Configuration, basePat
          * Start a multipart upload session. Each chunk must be >= 5MB except the last one.
          * @summary Initiate multipart video upload
          * @param {CreateVideoUploadRequestDto} createVideoUploadRequestDto 
-         * @param {CreateUploadTtlEnum} [ttl] 
+         * @param {CreateUploadTtlEnum} [ttl] How long ZapCap keeps the uploaded video (tasks of the video take their own &#x60;ttl&#x60;): &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -4063,10 +4415,10 @@ export const VideosApiFactory = function (configuration?: Configuration, basePat
         /**
          * Change an existing task whose transcript is ready. Send exactly one of `message` or `changes` (both or neither gives 400). The change creates a NEW task from the same transcript; the original task is not changed. **`message`**: 1 to 1,000 characters in plain words, for example \"move the captions higher and make them yellow\"; the API\'s model turns it into settings. Up to 30 messages an hour per account (dry runs count). Removing filler words and changing words are not supported. **`changes`**: the exact settings, for callers (such as an AI assistant) that choose them themselves; no model is called and there is no message limit. It takes `templateId` (a public template from `GET /templates`), `renderOptions` (`styleOptions`: `top`, `fontSize`, `fontColor`, `fontUppercase`, `strokeColor`; `subsOptions`; `highlightOptions`), `transcribeSettings.broll.brollPercent`, `autoCutSettings.silenceRemoval`, `translateTo` and `exportSettings` (`aspectRatio`, `fit`, `fitPosition`), with the same names and limits as `POST /videos/{videoId}/task`; any other key gives 400. Sizes and positions are absolute values, not steps: `top` 0-80 is the % from the top of the frame (smaller = higher on screen) and `fontSize` 8-70. A value the task already has is ignored. **Reading the current settings**: every successful response has `current`, the original task\'s settings as it renders now (template look for this video\'s shape with the task\'s own overrides, in the same names as `changes`); send `{\"changes\": {}, \"dryRun\": true}` to read it without changing anything (200 with an empty `diff`). **Response**: the new `taskId`, `editedFromTaskId`, a plain `summary`, the `diff` of changed settings (`from` = the value the task renders with now), `unsupported` (things asked for that cannot be done, `message` only), `notApplied` and `current`. With `dryRun: true` nothing is created or charged and the planned `diff` is returned with status 200 (for `message`, a later real call asks the model again, so its plan can differ slightly). Without `dryRun`, a change that changes nothing gives 400. A call can take up to about a minute and every call without `dryRun` creates and charges a new task, so do not retry on a timeout: the first call may already have created the task. **Billing** is the same in both modes: the new task is charged exactly like creating the same task with `transcriptTaskId` yourself (one render, no new transcription). Unchanged b-roll is reused. The new task gets its own copy of the transcript (and of reused b-roll), stored with its own `ttl`, so `PUT /videos/{videoId}/task/{id}/transcript` on it does not change the original. Optional `notification` sets a webhook for the new task (same format as `POST /videos/{videoId}/task`); the webhook of the original is not copied. The new task gets the `ttl` of the original unless you send `ttl`. An original task or video past its `ttl`, or whose transcript is no longer stored, gives 410. A task whose transcript or translation is not finished, or whose translation failed, gives 400; so does a task saved from the web editor, and a language change on a dubbed or Localise MAX task.
          * @summary Edit a task in plain words or with exact settings
-         * @param {string} videoId 
-         * @param {string} taskId 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} taskId The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
          * @param {EditTaskRequestBodyDto} editTaskRequestBodyDto 
-         * @param {EditTaskTtlEnum} [ttl] 
+         * @param {EditTaskTtlEnum} [ttl] How long ZapCap keeps the new task\&#39;s transcript and rendered video: &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, the new task gets the original task\&#39;s &#x60;ttl&#x60;. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -4076,8 +4428,8 @@ export const VideosApiFactory = function (configuration?: Configuration, basePat
         /**
          * Get the transcript for a task as an array of word entries.
          * @summary Get video task transcript
-         * @param {string} videoId 
-         * @param {string} id 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -4087,8 +4439,8 @@ export const VideosApiFactory = function (configuration?: Configuration, basePat
         /**
          * Get the status and results (clips) of a video clip task.
          * @summary Get video clip task status and results
-         * @param {string} videoId 
-         * @param {string} id 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The clip task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/clipTask&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -4098,8 +4450,8 @@ export const VideosApiFactory = function (configuration?: Configuration, basePat
         /**
          * Get the status and results of a video task, including transcript, download URL, and error details if failed.
          * @summary Get video task status and results
-         * @param {string} videoId 
-         * @param {string} id 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -4118,10 +4470,23 @@ export const VideosApiFactory = function (configuration?: Configuration, basePat
             return localVarFp.listVideos(page, limit, options).then((request) => request(axios, basePath));
         },
         /**
+         * Render one clip of a completed clips_metadata task again, with trims, cuts and per-shot layouts (fill, fit, split). `index` is the clip\'s 0-based place in `clips`. An empty body is refused: to render the clip as picked, send only `templateId`.
+         * @summary Render a clip with edits
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The clip task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/clipTask&#x60;.
+         * @param {number} index The clip\&#39;s 0-based place in &#x60;clips&#x60; of &#x60;GET /videos/{videoId}/clipTask/{id}&#x60;.
+         * @param {RenderClipRequestDto} renderClipRequestDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        renderClip(videoId: string, id: string, index: number, renderClipRequestDto: RenderClipRequestDto, options?: any): AxiosPromise<RenderClipResponseDto> {
+            return localVarFp.renderClip(videoId, id, index, renderClipRequestDto, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Update the transcript word entries for a task and return the updated transcript.
          * @summary Update video task transcript
-         * @param {string} videoId 
-         * @param {string} id 
+         * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+         * @param {string} id The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
          * @param {Array<UpdateWordEntryDto>} updateWordEntryDto Array of updated word entries
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -4130,10 +4495,10 @@ export const VideosApiFactory = function (configuration?: Configuration, basePat
             return localVarFp.updateTranscript(videoId, id, updateWordEntryDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * Upload a video via multipart/form-data. Mimetypes allowed: `video/mp4`, `video/quicktime`.
+         * Upload a video or audio file as multipart/form-data, up to 5 GB. For large files, use the multipart upload (`POST /videos/upload`).
          * @summary Upload a video
-         * @param {File} file 
-         * @param {UploadVideoTtlEnum} [ttl] 
+         * @param {File} file The video, such as MP4 or MOV, or an audio file, such as MP3 or WAV, up to 5 GB.
+         * @param {UploadVideoTtlEnum} [ttl] How long ZapCap keeps the uploaded video (tasks of the video take their own &#x60;ttl&#x60;): &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -4141,10 +4506,10 @@ export const VideosApiFactory = function (configuration?: Configuration, basePat
             return localVarFp.uploadVideo(file, ttl, options).then((request) => request(axios, basePath));
         },
         /**
-         * Upload a video by URL. Mimetypes allowed: `video/mp4`, `video/quicktime`
+         * Add a video from a public link. ZapCap fetches the file and answers once it is stored, with `status` `uploaded`, so set a long client timeout. A direct link to the file is fastest. Which links work, and the errors: https://platform.zapcap.ai/docs/guides/uploading-videos/
          * @summary Upload a video by URL
-         * @param {VideoUploadByUrlRequestDto} videoUploadByUrlRequestDto URL of the video to upload. Mimetypes allowed: &#x60;video/mp4&#x60;, &#x60;video/quicktime&#x60;
-         * @param {UploadVideoByUrlTtlEnum} [ttl] 
+         * @param {VideoUploadByUrlRequestDto} videoUploadByUrlRequestDto Public link to the video: a direct link to a video or audio file, or a page that plays the video, such as a YouTube link (much slower). The link must open without signing in.
+         * @param {UploadVideoByUrlTtlEnum} [ttl] How long ZapCap keeps the uploaded video (tasks of the video take their own &#x60;ttl&#x60;): &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -4164,8 +4529,8 @@ export class VideosApi extends BaseAPI {
     /**
      * Approve the transcript for the specified task. Returns no content when successful.
      * @summary Approve video task transcript
-     * @param {string} videoId 
-     * @param {string} id 
+     * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+     * @param {string} id The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof VideosApi
@@ -4189,9 +4554,9 @@ export class VideosApi extends BaseAPI {
     /**
      * Create a clip generation task for a video. The task runs asynchronously and can be polled via the clip task status endpoint.
      * @summary Create a video clip task
-     * @param {string} videoId 
+     * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
      * @param {CreateVideoClipTaskRequestDto} createVideoClipTaskRequestDto 
-     * @param {CreateClipTaskTtlEnum} [ttl] 
+     * @param {CreateClipTaskTtlEnum} [ttl] How long ZapCap keeps this clip task\&#39;s clips and their renders: &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof VideosApi
@@ -4203,9 +4568,9 @@ export class VideosApi extends BaseAPI {
     /**
      * Create a processing task for a video. The task runs asynchronously and can be polled via the task status endpoint. Webhooks are also supported for video tasks.
      * @summary Create a video processing task
-     * @param {string} videoId 
+     * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
      * @param {CreateVideoTaskRequestDto} createVideoTaskRequestDto 
-     * @param {CreateTaskTtlEnum} [ttl] 
+     * @param {CreateTaskTtlEnum} [ttl] How long ZapCap keeps this task\&#39;s transcript and rendered video: &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof VideosApi
@@ -4217,9 +4582,9 @@ export class VideosApi extends BaseAPI {
     /**
      * Creates one captioning task per language in `translateTo` (1 to 20 languages, duplicates ignored) for the same video, and returns a task `id` per language. Each task renders its own captioned video and sends its own webhook when `notification` is set. Each language is billed like a separate single-language task. To transcribe once, pass the `transcriptTaskId` of a task of the same video, created without `translateTo`, whose transcript has finished: every language then translates that transcript instead of transcribing again (a transcript that has not finished, or one from a dubbed or Localise MAX task, is rejected). A language equal to `language` gets captions in that language, untranslated. Without `autoApprove: true`, each task waits for its own approve-transcript call before it renders. If an error stops the request part way, the response is still 201: `tasks` lists the tasks created (they will be processed and billed) and `notCreated` lists the languages to retry. Dubbing and Localise MAX are not supported here; use the single task endpoint per language for those.
      * @summary Create translated caption tasks for several languages
-     * @param {string} videoId 
+     * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
      * @param {CreateVideoTranslationTasksRequestDto} createVideoTranslationTasksRequestDto 
-     * @param {CreateTranslationTasksTtlEnum} [ttl] 
+     * @param {CreateTranslationTasksTtlEnum} [ttl] How long ZapCap keeps each new task\&#39;s transcript and rendered video: &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof VideosApi
@@ -4232,7 +4597,7 @@ export class VideosApi extends BaseAPI {
      * Start a multipart upload session. Each chunk must be >= 5MB except the last one.
      * @summary Initiate multipart video upload
      * @param {CreateVideoUploadRequestDto} createVideoUploadRequestDto 
-     * @param {CreateUploadTtlEnum} [ttl] 
+     * @param {CreateUploadTtlEnum} [ttl] How long ZapCap keeps the uploaded video (tasks of the video take their own &#x60;ttl&#x60;): &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof VideosApi
@@ -4244,10 +4609,10 @@ export class VideosApi extends BaseAPI {
     /**
      * Change an existing task whose transcript is ready. Send exactly one of `message` or `changes` (both or neither gives 400). The change creates a NEW task from the same transcript; the original task is not changed. **`message`**: 1 to 1,000 characters in plain words, for example \"move the captions higher and make them yellow\"; the API\'s model turns it into settings. Up to 30 messages an hour per account (dry runs count). Removing filler words and changing words are not supported. **`changes`**: the exact settings, for callers (such as an AI assistant) that choose them themselves; no model is called and there is no message limit. It takes `templateId` (a public template from `GET /templates`), `renderOptions` (`styleOptions`: `top`, `fontSize`, `fontColor`, `fontUppercase`, `strokeColor`; `subsOptions`; `highlightOptions`), `transcribeSettings.broll.brollPercent`, `autoCutSettings.silenceRemoval`, `translateTo` and `exportSettings` (`aspectRatio`, `fit`, `fitPosition`), with the same names and limits as `POST /videos/{videoId}/task`; any other key gives 400. Sizes and positions are absolute values, not steps: `top` 0-80 is the % from the top of the frame (smaller = higher on screen) and `fontSize` 8-70. A value the task already has is ignored. **Reading the current settings**: every successful response has `current`, the original task\'s settings as it renders now (template look for this video\'s shape with the task\'s own overrides, in the same names as `changes`); send `{\"changes\": {}, \"dryRun\": true}` to read it without changing anything (200 with an empty `diff`). **Response**: the new `taskId`, `editedFromTaskId`, a plain `summary`, the `diff` of changed settings (`from` = the value the task renders with now), `unsupported` (things asked for that cannot be done, `message` only), `notApplied` and `current`. With `dryRun: true` nothing is created or charged and the planned `diff` is returned with status 200 (for `message`, a later real call asks the model again, so its plan can differ slightly). Without `dryRun`, a change that changes nothing gives 400. A call can take up to about a minute and every call without `dryRun` creates and charges a new task, so do not retry on a timeout: the first call may already have created the task. **Billing** is the same in both modes: the new task is charged exactly like creating the same task with `transcriptTaskId` yourself (one render, no new transcription). Unchanged b-roll is reused. The new task gets its own copy of the transcript (and of reused b-roll), stored with its own `ttl`, so `PUT /videos/{videoId}/task/{id}/transcript` on it does not change the original. Optional `notification` sets a webhook for the new task (same format as `POST /videos/{videoId}/task`); the webhook of the original is not copied. The new task gets the `ttl` of the original unless you send `ttl`. An original task or video past its `ttl`, or whose transcript is no longer stored, gives 410. A task whose transcript or translation is not finished, or whose translation failed, gives 400; so does a task saved from the web editor, and a language change on a dubbed or Localise MAX task.
      * @summary Edit a task in plain words or with exact settings
-     * @param {string} videoId 
-     * @param {string} taskId 
+     * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+     * @param {string} taskId The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
      * @param {EditTaskRequestBodyDto} editTaskRequestBodyDto 
-     * @param {EditTaskTtlEnum} [ttl] 
+     * @param {EditTaskTtlEnum} [ttl] How long ZapCap keeps the new task\&#39;s transcript and rendered video: &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, the new task gets the original task\&#39;s &#x60;ttl&#x60;. More: https://platform.zapcap.ai/docs/guides/ttl/
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof VideosApi
@@ -4259,8 +4624,8 @@ export class VideosApi extends BaseAPI {
     /**
      * Get the transcript for a task as an array of word entries.
      * @summary Get video task transcript
-     * @param {string} videoId 
-     * @param {string} id 
+     * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+     * @param {string} id The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof VideosApi
@@ -4272,8 +4637,8 @@ export class VideosApi extends BaseAPI {
     /**
      * Get the status and results (clips) of a video clip task.
      * @summary Get video clip task status and results
-     * @param {string} videoId 
-     * @param {string} id 
+     * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+     * @param {string} id The clip task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/clipTask&#x60;.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof VideosApi
@@ -4285,8 +4650,8 @@ export class VideosApi extends BaseAPI {
     /**
      * Get the status and results of a video task, including transcript, download URL, and error details if failed.
      * @summary Get video task status and results
-     * @param {string} videoId 
-     * @param {string} id 
+     * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+     * @param {string} id The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof VideosApi
@@ -4309,10 +4674,25 @@ export class VideosApi extends BaseAPI {
     }
 
     /**
+     * Render one clip of a completed clips_metadata task again, with trims, cuts and per-shot layouts (fill, fit, split). `index` is the clip\'s 0-based place in `clips`. An empty body is refused: to render the clip as picked, send only `templateId`.
+     * @summary Render a clip with edits
+     * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+     * @param {string} id The clip task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/clipTask&#x60;.
+     * @param {number} index The clip\&#39;s 0-based place in &#x60;clips&#x60; of &#x60;GET /videos/{videoId}/clipTask/{id}&#x60;.
+     * @param {RenderClipRequestDto} renderClipRequestDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof VideosApi
+     */
+    public renderClip(videoId: string, id: string, index: number, renderClipRequestDto: RenderClipRequestDto, options?: RawAxiosRequestConfig) {
+        return VideosApiFp(this.configuration).renderClip(videoId, id, index, renderClipRequestDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * Update the transcript word entries for a task and return the updated transcript.
      * @summary Update video task transcript
-     * @param {string} videoId 
-     * @param {string} id 
+     * @param {string} videoId The video &#x60;id&#x60; returned by &#x60;POST /videos/url&#x60; or &#x60;POST /videos&#x60;, or the &#x60;videoId&#x60; returned by &#x60;POST /videos/upload&#x60;.
+     * @param {string} id The task id: &#x60;taskId&#x60; from &#x60;POST /videos/{videoId}/task&#x60; or &#x60;POST /videos/{videoId}/tasks/{taskId}/edit&#x60;, or a task &#x60;id&#x60; from &#x60;POST /videos/{videoId}/tasks/translations&#x60;.
      * @param {Array<UpdateWordEntryDto>} updateWordEntryDto Array of updated word entries
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4323,10 +4703,10 @@ export class VideosApi extends BaseAPI {
     }
 
     /**
-     * Upload a video via multipart/form-data. Mimetypes allowed: `video/mp4`, `video/quicktime`.
+     * Upload a video or audio file as multipart/form-data, up to 5 GB. For large files, use the multipart upload (`POST /videos/upload`).
      * @summary Upload a video
-     * @param {File} file 
-     * @param {UploadVideoTtlEnum} [ttl] 
+     * @param {File} file The video, such as MP4 or MOV, or an audio file, such as MP3 or WAV, up to 5 GB.
+     * @param {UploadVideoTtlEnum} [ttl] How long ZapCap keeps the uploaded video (tasks of the video take their own &#x60;ttl&#x60;): &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof VideosApi
@@ -4336,10 +4716,10 @@ export class VideosApi extends BaseAPI {
     }
 
     /**
-     * Upload a video by URL. Mimetypes allowed: `video/mp4`, `video/quicktime`
+     * Add a video from a public link. ZapCap fetches the file and answers once it is stored, with `status` `uploaded`, so set a long client timeout. A direct link to the file is fastest. Which links work, and the errors: https://platform.zapcap.ai/docs/guides/uploading-videos/
      * @summary Upload a video by URL
-     * @param {VideoUploadByUrlRequestDto} videoUploadByUrlRequestDto URL of the video to upload. Mimetypes allowed: &#x60;video/mp4&#x60;, &#x60;video/quicktime&#x60;
-     * @param {UploadVideoByUrlTtlEnum} [ttl] 
+     * @param {VideoUploadByUrlRequestDto} videoUploadByUrlRequestDto Public link to the video: a direct link to a video or audio file, or a page that plays the video, such as a YouTube link (much slower). The link must open without signing in.
+     * @param {UploadVideoByUrlTtlEnum} [ttl] How long ZapCap keeps the uploaded video (tasks of the video take their own &#x60;ttl&#x60;): &#x60;1d&#x60;, &#x60;7d&#x60; or &#x60;30d&#x60;, then deletes it. Storage is charged for that time only. Without &#x60;ttl&#x60;, storage is charged for 12 months up front. More: https://platform.zapcap.ai/docs/guides/ttl/
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof VideosApi

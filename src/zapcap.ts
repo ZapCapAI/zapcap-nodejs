@@ -16,6 +16,8 @@ import {
   GetUsageGroupByEnum,
   GetVideoClipTaskResponseDto,
   GetVideoTaskResponseDto,
+  RenderClipRequestDto,
+  RenderClipResponseDto,
   TemplateDto,
   TemplatesApi,
   UpdateWordEntryDto,
@@ -280,6 +282,20 @@ export class ZapCap {
 
   async getClipTask(videoId: string, clipTaskId: string): AxiosPromise<ClipTask> {
     return (await this._videos.getVideoClipTask(videoId, clipTaskId)) as AxiosResponse<ClipTask>;
+  }
+
+  /**
+   * Render one clip of a completed `clips_metadata` task again with edits: trims and cuts
+   * (`ranges`) and per-part layouts (`segments`). `index` is the clip's 0-based place in
+   * `clips`. Poll the returned `videoId` and `taskId` with `getVideoTask` or `helpers.waitForTask`.
+   */
+  async renderClip(
+    videoId: string,
+    clipTaskId: string,
+    index: number,
+    body: RenderClipRequestDto
+  ): AxiosPromise<RenderClipResponseDto> {
+    return this._videos.renderClip(videoId, clipTaskId, index, body);
   }
 }
 
